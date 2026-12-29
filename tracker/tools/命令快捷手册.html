@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视频工程快捷指令手册</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #181c26;
+      --card-hover: #1e2330;
+      --border: #2a3142;
+      --text: #e8ecf4;
+      --muted: #939eb4;
+      --accent-1: #3b82f6;
+      --accent-2: #10b981;
+      --accent-3: #f59e0b;
+      --accent-4: #a855f7;
+      --accent-5: #ec4899;
+      --code-bg: #10131a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top right, #1a2238 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 40px 20px 60px;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      background: linear-gradient(90deg, #60a5fa, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    header p {
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    .paths-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 16px;
+    }
+
+    .path-pill {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 14px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .path-pill code {
+      color: #93c5fd;
+      font-family: Consolas, Monaco, monospace;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: #3d4861;
+    }
+
+    .card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+    }
+
+    .card.c1::before { background: var(--accent-1); }
+    .card.c2::before { background: var(--accent-2); }
+    .card.c3::before { background: var(--accent-3); }
+    .card.c4::before { background: var(--accent-4); }
+    .card.c5::before { background: var(--accent-5); }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .badge-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 12px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      font-family: Consolas, Monaco, monospace;
+      color: #fff;
+    }
+
+    .c1 .badge-num { background: rgba(59, 130, 246, 0.22); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.45); }
+    .c2 .badge-num { background: rgba(16, 185, 129, 0.22); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.45); }
+    .c3 .badge-num { background: rgba(245, 158, 11, 0.22); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.45); }
+    .c4 .badge-num { background: rgba(168, 85, 247, 0.22); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.45); }
+    .c5 .badge-num { background: rgba(236, 72, 153, 0.22); color: #f472b6; border: 1px solid rgba(236, 72, 153, 0.45); }
+
+    .tag {
+      font-size: 0.76rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--muted);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      margin-bottom: 10px;
+      color: #fff;
+    }
+
+    .card ul {
+      list-style: none;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      color: #cbd5e1;
+    }
+
+    .card ul li {
+      position: relative;
+      padding-left: 16px;
+      margin-bottom: 6px;
+    }
+
+    .card ul li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--muted);
+    }
+
+    .card code {
+      background: var(--code-bg);
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.82rem;
+      color: #93c5fd;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      gap: 10px;
+    }
+
+    .cmd-preview {
+      font-family: Consolas, Monaco, monospace;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .copy-btn {
+      background: #252c3d;
+      color: var(--text);
+      border: 1px solid #384259;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover {
+      background: #334155;
+      border-color: #60a5fa;
+    }
+
+    .copy-btn.copied {
+      background: #065f46;
+      border-color: #10b981;
+      color: #ecfdf5;
+    }
+
+    .note-box {
+      margin-top: 28px;
+      background: rgba(59, 130, 246, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.28);
+      border-radius: 12px;
+      padding: 16px 20px;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .note-box strong {
+      color: #93c5fd;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>视频工程快捷指令手册</h1>
+      <p>在对话中直接发送对应数字，即可触发对应的整理、迁移或诊断流程</p>
+      <div class="paths-bar">
+        <span class="path-pill">源目录 1：<code>D:\yx\bilibi_video</code></span>
+        <span class="path-pill">源目录 2：<code>D:\yx\uploader video</code></span>
+        <span class="path-pill">视频归档：<code>G:\VideoBuild\MM-DD\</code></span>
+        <span class="path-pill">图片归档：<code>G:\VideoBuild\video图片\</code></span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card c1">
+        <div>
+          <div class="card-header">
+            <span class="badge-num">1</span>
+            <span class="tag">已启用 · 标准全量迁移</span>
+          </div>
+          <h2>图片 + 视频全量迁移到 G 盘</h2>
+          <ul>
+            <li>自动检测运行中进程，<strong>跳过正在处理的项目</strong></li>
+            <li>迁移图片到 <code>G:\VideoBuild\video图片\</code></li>
+            <li>迁移视频到 <code>G:\VideoBuild\MM-DD\</code>（自动新建当天日期目录，区分成品与素材）</li>
+            <li>校验大小一致后清理 D 盘源文件与空目录</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="cmd-preview">发送：1</span>
+          <button class="copy-btn" onclick="copyCmd('1', this)">复制指令</button>
+        </div>
+      </div>
+
+      <div class="card c2">
+        <div>
+          <div class="card-header">
+            <span class="badge-num">2</span>
+            <span class="tag">推荐 · 保留图片在本地</span>
+          </div>
+          <h2>只迁视频，图片整理到各项目内</h2>
+          <ul>
+            <li>自动检测运行中进程，<strong>跳过正在处理的项目</strong></li>
+            <li>图片<strong>不移去 G 盘</strong>，就地整理到各项目下的 <code>图片\</code> 子文件夹</li>
+            <li>迁移视频（成品 + 素材）到 <code>G:\VideoBuild\MM-DD\</code></li>
+            <li>方便随时本地查阅封面、字幕图与审片图</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="cmd-preview">发送：2</span>
+          <button class="copy-btn" onclick="copyCmd('2', this)">复制指令</button>
+        </div>
+      </div>
+
+      <div class="card c3">
+        <div>
+          <div class="card-header">
+            <span class="badge-num">3</span>
+            <span class="tag">推荐 · 只读诊断</span>
+          </div>
+          <h2>状态盘点 &amp; 磁盘空间诊断</h2>
+          <ul>
+            <li>列出当前正在渲染或下载的进程与项目</li>
+            <li>统计待迁移的成品 MV、素材视频与图片总体积</li>
+            <li>检测 <strong>C / D / G 盘</strong> 剩余空间，不移动任何文件</li>
+            <li>若 C 盘空间偏低，自动排查大体积缓存目录</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="cmd-preview">发送：3</span>
+          <button class="copy-btn" onclick="copyCmd('3', this)">复制指令</button>
+        </div>
+      </div>
+
+      <div class="card c4">
+        <div>
+          <div class="card-header">
+            <span class="badge-num">4</span>
+            <span class="tag">扩展 · 按需还原</span>
+          </div>
+          <h2>指定项目从 G 盘移回 D 盘</h2>
+          <ul>
+            <li>发送 <code>4 项目关键词</code>（例如 <code>4 野火</code>）</li>
+            <li>从 G 盘定位该项目的成品 MV 与全部素材切片</li>
+            <li>完整还原回 D 盘原工程目录，便于立即重剪或重渲染</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="cmd-preview">发送：4 野火</span>
+          <button class="copy-btn" onclick="copyCmd('4 ', this)">复制前缀</button>
+        </div>
+      </div>
+
+      <div class="card c5">
+        <div>
+          <div class="card-header">
+            <span class="badge-num">5</span>
+            <span class="tag">扩展 · 轻量清理</span>
+          </div>
+          <h2>只迁素材切片，保留成品在 D 盘</h2>
+          <ul>
+            <li>把 <code>raw_clips</code>、<code>work\chapters</code> 等大体积过程视频迁到 G 盘</li>
+            <li>将最终 <code>1080P_MV.mp4</code> 留在 D 盘项目根目录</li>
+            <li>适合刚做完还没来得及投稿、需要直接上传 B 站的阶段</li>
+          </ul>
+        </div>
+        <div class="card-footer">
+          <span class="cmd-preview">发送：5</span>
+          <button class="copy-btn" onclick="copyCmd('5', this)">复制指令</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>安全保护机制：</strong>所有迁移指令默认都会保留各项目的工程代码（<code>.py</code>）、音频文件（<code>.wav</code> / <code>.mp3</code> / <code>.ogg</code>）、歌词（<code>.lrc</code>）与配置（<code>.json</code>），并在复制校验字节大小完全一致后才会清理 D 盘源文件。
+    </div>
+  </div>
+
+  <script>
+    function copyCmd(text, btn) {
+      navigator.clipboard.writeText(text).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "已复制";
+        btn.classList.add("copied");
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.classList.remove("copied");
+        }, 1400);
+      });
+    }
+  </script>
+</body>
+</html>

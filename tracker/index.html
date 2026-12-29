@@ -1,0 +1,4591 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="bombarda" data-font="magic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#12161a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>歌曲与视频制作追踪看板 · VideoBuild &amp; KugouMusic</title>
+  <script>
+    (function () {
+      var validThemes = { bombarda: 1, patronus: 1, obsidian: 1 };
+      var validFonts = { magic: 1, brush: 1, xiaowei: 1 };
+      var bgMap = { bombarda: "#12161a", patronus: "#050b12", obsidian: "#070b10" };
+      var t = "bombarda";
+      var f = "magic";
+      try {
+        var stRaw = localStorage.getItem("song_video_tracker_state_v2");
+        if (stRaw) {
+          var st = JSON.parse(stRaw);
+          if (st && validThemes[st.hpTheme]) t = st.hpTheme;
+          if (st && validFonts[st.hpFont]) f = st.hpFont;
+        } else {
+          var lt = localStorage.getItem("hp_theme");
+          var lf = localStorage.getItem("hp_font");
+          if (validThemes[lt]) t = lt;
+          if (validFonts[lf]) f = lf;
+        }
+      } catch (e) {}
+      document.documentElement.setAttribute("data-theme", t);
+      document.documentElement.setAttribute("data-font", f);
+      document.documentElement.style.backgroundColor = bgMap[t] || "#12161a";
+      document.documentElement.style.colorScheme = "dark";
+    })();
+  </script>
+  <style>
+    /* =========================================================
+     * Harry Potter Multi-Theme + Multi-Font Design System
+     * Ported 1:1 from D:\yx\账号项目\sub-portal
+     * Default: bombarda (爆破圣银) + magic (魔法宋/宋体)
+     * ========================================================= */
+    @font-face {
+      font-family: "HP-En";
+      src: url("./fonts/hp-en.woff2?v=mixed") format("woff2");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "HP-Cn";
+      src: url("./fonts/hp-cn.woff2?v=2") format("woff2");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+    }
+
+    @font-face {
+      font-family: "HP-Brush";
+      src: url("./fonts/hp-brush.woff2?v=2") format("woff2");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+    }
+
+    @font-face {
+      font-family: "HP-Xiaowei";
+      src: url("./fonts/hp-xiaowei.woff2?v=2") format("woff2");
+      font-weight: 400 800;
+      font-style: normal;
+      font-display: swap;
+      unicode-range: U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
+    }
+
+    :root,
+    html[data-font="magic"] {
+      --hp-font: "HP-En", "HP-Cn", "PingFang SC", "Microsoft YaHei", serif;
+    }
+
+    html[data-font="brush"] {
+      --hp-font: "HP-En", "HP-Brush", "HP-Cn", "PingFang SC", "Microsoft YaHei", cursive, serif;
+    }
+
+    html[data-font="xiaowei"] {
+      --hp-font: "HP-En", "HP-Xiaowei", "HP-Cn", "PingFang SC", "Microsoft YaHei", serif;
+    }
+
+    /* 1) bombarda: 哈利波特爆破圣银纯白微粒发光 (默认) */
+    :root,
+    html[data-theme="bombarda"] {
+      color-scheme: dark;
+      --hp-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-base: #12161a;
+      --bg-center: #343c42;
+      --bg-mist-1: rgba(225, 232, 240, 0.16);
+      --bg-mist-2: rgba(186, 200, 212, 0.14);
+      --bg-mist-3: rgba(244, 247, 250, 0.08);
+
+      --surface: rgba(20, 25, 30, 0.90);
+      --surface-2: rgba(14, 18, 22, 0.94);
+      --surface-hover: rgba(225, 232, 240, 0.10);
+      --border: rgba(186, 200, 212, 0.28);
+      --border-strong: rgba(244, 247, 250, 0.62);
+      --inset-rim: rgba(235, 242, 248, 0.14);
+
+      --title-core: #f4f7fa;
+      --title-shadow:
+        0 0 2.5px rgba(235, 242, 248, 0.88),
+        0 0 9px rgba(186, 200, 212, 0.56),
+        0 0 22px rgba(225, 232, 240, 0.36),
+        0 3px 6px rgba(6, 8, 10, 0.92);
+      --h2-color: #f4f7fa;
+      --h2-shadow: 0 0 10px rgba(186, 200, 212, 0.42), 0 2px 6px rgba(6, 8, 10, 0.92);
+
+      --text: #e2e8ef;
+      --text-strong: #f4f7fa;
+      --muted: #9aa8b6;
+      --dim: #6c7a88;
+      --label: #d2dce6;
+
+      --btn-bg: linear-gradient(135deg, #1b2229 0%, #343e48 55%, #1e262e 100%);
+      --btn-border: rgba(235, 242, 248, 0.65);
+      --btn-text: #f4f7fa;
+      --btn-glow: 0 0 16px rgba(186, 200, 212, 0.34), inset 0 1px 0 rgba(244, 247, 250, 0.28);
+      --btn-glow-hover: 0 0 24px rgba(235, 242, 248, 0.56), inset 0 1px 0 rgba(244, 247, 250, 0.42);
+
+      --tag-bg: rgba(186, 200, 212, 0.16);
+      --tag-border: rgba(225, 232, 240, 0.38);
+      --tag-text: #ebf2f8;
+
+      --bg: var(--surface-2);
+      --bg-elevated: var(--surface);
+      --bg-card: var(--surface);
+      --bg-hover: var(--surface-hover);
+      --text-muted: var(--muted);
+      --text-dim: var(--dim);
+      --accent: #cfdbe6;
+      --accent-soft: rgba(186, 200, 212, 0.16);
+      --green: #6ee7b7;
+      --green-soft: rgba(16, 185, 129, 0.15);
+      --amber: #fcd34d;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #c4b5fd;
+      --purple-soft: rgba(196, 181, 253, 0.15);
+      --blue-up: #93c5fd;
+      --blue-up-soft: rgba(147, 197, 253, 0.16);
+      --danger: #fda4af;
+      --shadow: 0 14px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--inset-rim);
+      --radius: 16px;
+    }
+
+    /* 2) patronus: 守护神暗黑冰蓝发光 */
+    html[data-theme="patronus"] {
+      color-scheme: dark;
+      --hp-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-base: #050b12;
+      --bg-center: #1a4e68;
+      --bg-mist-1: rgba(76, 178, 214, 0.24);
+      --bg-mist-2: rgba(150, 232, 255, 0.14);
+      --bg-mist-3: rgba(24, 116, 162, 0.22);
+
+      --surface: rgba(7, 17, 28, 0.90);
+      --surface-2: rgba(4, 11, 19, 0.92);
+      --surface-hover: rgba(18, 56, 78, 0.42);
+      --border: rgba(96, 208, 242, 0.28);
+      --border-strong: rgba(150, 232, 255, 0.60);
+      --inset-rim: rgba(218, 248, 255, 0.12);
+
+      --title-core: #0a293d;
+      --title-shadow:
+        0 0 1.5px rgba(218, 248, 255, 0.98),
+        0 0 4px rgba(218, 248, 255, 0.92),
+        0 0 11px rgba(96, 208, 242, 0.86),
+        0 0 24px rgba(24, 116, 162, 0.82),
+        0 3px 8px rgba(3, 8, 14, 0.95);
+      --h2-color: #dff6ff;
+      --h2-shadow: 0 0 10px rgba(96, 208, 242, 0.42), 0 2px 6px rgba(3, 8, 14, 0.92);
+
+      --text: #d4f0fb;
+      --text-strong: #ecfbff;
+      --muted: #84b8cf;
+      --dim: #5b8ca4;
+      --label: #9dd9f0;
+
+      --btn-bg: linear-gradient(135deg, #072030 0%, #124866 55%, #0a2c42 100%);
+      --btn-border: rgba(150, 232, 255, 0.65);
+      --btn-text: #e8fbff;
+      --btn-glow: 0 0 16px rgba(76, 178, 214, 0.42), inset 0 1px 0 rgba(218, 248, 255, 0.24);
+      --btn-glow-hover: 0 0 24px rgba(150, 232, 255, 0.62), inset 0 1px 0 rgba(218, 248, 255, 0.36);
+
+      --tag-bg: rgba(24, 116, 162, 0.28);
+      --tag-border: rgba(96, 208, 242, 0.38);
+      --tag-text: #bfefff;
+
+      --bg: var(--surface-2);
+      --bg-elevated: var(--surface);
+      --bg-card: var(--surface);
+      --bg-hover: var(--surface-hover);
+      --text-muted: var(--muted);
+      --text-dim: var(--dim);
+      --accent: #60d0f2;
+      --accent-soft: rgba(24, 116, 162, 0.28);
+      --green: #5eead4;
+      --green-soft: rgba(20, 184, 166, 0.16);
+      --amber: #fcd34d;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #c4b5fd;
+      --purple-soft: rgba(196, 181, 253, 0.15);
+      --blue-up: #96e8ff;
+      --blue-up-soft: rgba(96, 208, 242, 0.18);
+      --danger: #fda4af;
+      --shadow: 0 14px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--inset-rim);
+      --radius: 16px;
+    }
+
+    /* 3) obsidian: 暗夜墨黑字芯 + 羊皮纸浅金双层幽光 */
+    html[data-theme="obsidian"] {
+      color-scheme: dark;
+      --hp-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+      --bg-base: #070b10;
+      --bg-center: #1a2836;
+      --bg-mist-1: rgba(165, 225, 238, 0.15);
+      --bg-mist-2: rgba(238, 226, 186, 0.12);
+      --bg-mist-3: rgba(214, 202, 162, 0.08);
+
+      --surface: rgba(11, 15, 21, 0.90);
+      --surface-2: rgba(7, 10, 15, 0.94);
+      --surface-hover: rgba(238, 226, 186, 0.09);
+      --border: rgba(238, 226, 186, 0.26);
+      --border-strong: rgba(250, 244, 220, 0.56);
+      --inset-rim: rgba(250, 244, 220, 0.10);
+
+      --title-core: #08090b;
+      --title-shadow:
+        0 0 1.6px rgba(250, 244, 220, 0.98),
+        0 0 5px rgba(238, 226, 186, 0.94),
+        0 0 14px rgba(214, 202, 162, 0.78),
+        0 0 28px rgba(178, 154, 96, 0.44);
+      --h2-color: #f4ebd0;
+      --h2-shadow: 0 0 10px rgba(214, 202, 162, 0.36), 0 2px 6px rgba(0, 0, 0, 0.95);
+
+      --text: #e8dfc6;
+      --text-strong: #faf4dc;
+      --muted: #b4aa8e;
+      --dim: #7f7864;
+      --label: #eee2ba;
+
+      --btn-bg: linear-gradient(135deg, #101319 0%, #262218 55%, #13171e 100%);
+      --btn-border: rgba(238, 226, 186, 0.62);
+      --btn-text: #faf4dc;
+      --btn-glow: 0 0 16px rgba(214, 202, 162, 0.30), inset 0 1px 0 rgba(250, 244, 220, 0.22);
+      --btn-glow-hover: 0 0 24px rgba(238, 226, 186, 0.52), inset 0 1px 0 rgba(250, 244, 220, 0.34);
+
+      --tag-bg: rgba(214, 202, 162, 0.15);
+      --tag-border: rgba(238, 226, 186, 0.35);
+      --tag-text: #eee2ba;
+
+      --bg: var(--surface-2);
+      --bg-elevated: var(--surface);
+      --bg-card: var(--surface);
+      --bg-hover: var(--surface-hover);
+      --text-muted: var(--muted);
+      --text-dim: var(--dim);
+      --accent: #d6caa2;
+      --accent-soft: rgba(214, 202, 162, 0.16);
+      --green: #6ee7b7;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --amber: #fcd34d;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --purple: #c4b5fd;
+      --purple-soft: rgba(196, 181, 253, 0.15);
+      --blue-up: #eee2ba;
+      --blue-up-soft: rgba(238, 226, 186, 0.16);
+      --danger: #fda4af;
+      --shadow: 0 14px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 var(--inset-rim);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background-color: var(--bg-base);
+      color: var(--text);
+      font-family: var(--hp-font);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
+    }
+
+    body {
+      position: relative;
+      background-image:
+        radial-gradient(ellipse 68% 58% at 50% 42%, var(--bg-mist-1), transparent 72%),
+        radial-gradient(ellipse 50% 45% at 50% 24%, var(--bg-mist-2), transparent 68%),
+        radial-gradient(circle 70vmax at 50% 45%, var(--bg-center) 0%, var(--bg-base) 76%);
+      background-attachment: fixed;
+      transition: background-color 0.25s ease, color 0.2s ease;
+    }
+
+    html[data-theme="bombarda"] body {
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(235, 242, 248, 0.42), transparent),
+        radial-gradient(1.2px 1.2px at 78% 18%, rgba(225, 232, 240, 0.36), transparent),
+        radial-gradient(1.6px 1.6px at 34% 64%, rgba(244, 247, 250, 0.34), transparent),
+        radial-gradient(1.3px 1.3px at 86% 72%, rgba(225, 232, 240, 0.38), transparent),
+        radial-gradient(1.4px 1.4px at 56% 36%, rgba(235, 242, 248, 0.32), transparent),
+        radial-gradient(ellipse 68% 58% at 50% 42%, var(--bg-mist-1), transparent 72%),
+        radial-gradient(ellipse 50% 45% at 50% 24%, var(--bg-mist-2), transparent 68%),
+        radial-gradient(circle 70vmax at 50% 45%, var(--bg-center) 0%, var(--bg-base) 76%);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(520px 320px at 18% 12%, var(--bg-mist-3), transparent 70%),
+        radial-gradient(560px 360px at 84% 88%, var(--bg-mist-2), transparent 72%);
+    }
+
+    button, input, select, textarea {
+      font-family: var(--hp-font);
+    }
+
+    code, pre, .hp-mono {
+      font-family: var(--hp-mono);
+    }
+
+    .hp-title {
+      font-family: var(--hp-font);
+      color: var(--title-core);
+      text-shadow: var(--title-shadow);
+      letter-spacing: 0.04em;
+    }
+
+    body.has-player .app-main {
+      padding-bottom: 84px;
+    }
+
+    /* App Shell + Collapsible Sidebar (sub-portal UserLayout style) */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .app-sider {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 224px;
+      flex-shrink: 0;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      z-index: 50;
+      transition: width 0.2s ease, transform 0.22s ease;
+    }
+
+    .app-shell.sider-collapsed .app-sider {
+      width: 70px;
+    }
+
+    .sider-logo {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 0 12px;
+      font-size: 17.5px;
+      font-weight: 800;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    .sider-logo-icon {
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    .app-shell.sider-collapsed .sider-brand-txt,
+    .app-shell.sider-collapsed .sider-label,
+    .app-shell.sider-collapsed .sider-badge,
+    .app-shell.sider-collapsed .sider-theme-pills,
+    .app-shell.sider-collapsed .sider-group-title {
+      display: none !important;
+    }
+
+    .sider-nav {
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sider-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--dim);
+      padding: 2px 10px 4px;
+      letter-spacing: 0.06em;
+    }
+
+    .sider-nav-item {
+      appearance: none;
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+      overflow: hidden;
+    }
+
+    .app-shell.sider-collapsed .sider-nav-item {
+      justify-content: center;
+      padding: 10px 0;
+    }
+
+    .sider-nav-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .sider-nav-icon {
+      font-size: 15px;
+      flex-shrink: 0;
+      line-height: 1;
+    }
+
+    .sider-nav-item:hover {
+      background: var(--surface-hover);
+      border-color: var(--border);
+      color: var(--text-strong);
+    }
+
+    .sider-nav-item.active {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    .sider-badge {
+      font-size: 11px;
+      font-family: var(--hp-mono);
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--tag-bg);
+      border: 1px solid var(--tag-border);
+      color: var(--tag-text);
+      flex-shrink: 0;
+    }
+
+    .sider-spacer {
+      flex: 1;
+    }
+
+    .sider-actions {
+      padding: 12px 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .app-shell.sider-collapsed .sider-actions {
+      padding: 10px 8px;
+    }
+
+    .sider-theme-box {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+
+    .app-shell.sider-collapsed .sider-theme-box {
+      padding: 0;
+      background: transparent;
+      border: none;
+    }
+
+    .sider-theme-pills {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 4px;
+    }
+
+    .sider-theme-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 5px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      transition: all 0.16s ease;
+    }
+
+    .sider-theme-pill:hover {
+      color: var(--text-strong);
+      border-color: var(--border-strong);
+    }
+
+    .sider-theme-pill.active {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    .sider-btn {
+      appearance: none;
+      width: 100%;
+      height: 36px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .sider-btn:hover {
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+      color: var(--text-strong);
+      box-shadow: var(--btn-glow);
+    }
+
+    .sider-btn.primary-glow {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    .sider-collapse-btn {
+      appearance: none;
+      width: 100%;
+      height: 32px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+
+    .sider-collapse-btn:hover {
+      color: var(--text-strong);
+      background: var(--surface-hover);
+    }
+
+    .sider-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 10, 0.72);
+      backdrop-filter: blur(3px);
+      z-index: 45;
+    }
+
+    .app-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .container {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 22px 64px;
+    }
+
+    /* Header (topbar style) */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .title-area {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .title-area h1 {
+      margin: 0 0 6px;
+      font-size: clamp(20px, 2.5vw, 25px);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hamburger-btn,
+    .desktop-fold-trigger {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+
+    .hamburger-btn { display: none; }
+
+    .hamburger-btn:hover,
+    .desktop-fold-trigger:hover {
+      color: var(--text-strong);
+      border-color: var(--border-strong);
+      background: var(--surface-hover);
+    }
+
+    @media (max-width: 960px) {
+      .app-sider {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+        width: 236px !important;
+      }
+      .app-shell.mobile-sider-open .app-sider {
+        transform: translateX(0);
+      }
+      .app-shell.mobile-sider-open .sider-backdrop {
+        display: block;
+      }
+      .app-shell.sider-collapsed .sider-brand-txt,
+      .app-shell.sider-collapsed .sider-label,
+      .app-shell.sider-collapsed .sider-badge,
+      .app-shell.sider-collapsed .sider-theme-pills,
+      .app-shell.sider-collapsed .sider-group-title {
+        display: initial !important;
+      }
+      .hamburger-btn { display: inline-flex; }
+      .desktop-fold-trigger { display: none; }
+      .container { padding: 14px 14px 64px; }
+    }
+
+    .server-badge {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text-muted);
+      text-shadow: none;
+      letter-spacing: 0;
+    }
+
+    .server-badge.online {
+      border-color: rgba(94, 234, 212, 0.42);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .server-badge.offline {
+      border-color: rgba(252, 211, 77, 0.42);
+      background: var(--amber-soft);
+      color: var(--amber);
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+    }
+
+    .subtitle code {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 1px 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      color: var(--label);
+    }
+
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+    }
+
+    @media (max-width: 960px) {
+      .header-right {
+        width: 100%;
+        align-items: flex-start;
+      }
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .auto-scan-select {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid var(--border);
+      background-color: var(--surface-2);
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%239aa8b6' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      color: var(--text);
+      height: 33px;
+      padding: 0 22px 0 10px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: all 0.16s ease;
+    }
+
+    .auto-scan-select:hover,
+    .auto-scan-select:focus {
+      border-color: var(--border-strong);
+      box-shadow: var(--btn-glow);
+    }
+
+    .btn.auto-on {
+      border-color: rgba(94, 234, 212, 0.45);
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .auto-scan-status {
+      font-size: 12px;
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .auto-scan-status.scanning {
+      color: var(--amber);
+    }
+
+    .auto-scan-status.paused {
+      color: var(--muted);
+    }
+
+    /* Sub-portal ThemeToggle Switcher */
+    .hp-switcher {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+      max-width: 100%;
+    }
+
+    .hp-seg {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      box-shadow: var(--btn-glow);
+    }
+
+    .hp-seg-btn,
+    .hp-font-btn,
+    .hp-fold-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      border-radius: 999px;
+      font-family: var(--hp-font);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .hp-seg-btn {
+      padding: 4px 10px;
+      min-height: 28px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+    }
+
+    .hp-seg-btn:hover {
+      color: var(--text-strong);
+    }
+
+    .hp-seg-btn.active {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    .hp-font-btn {
+      padding: 5px 11px;
+      min-height: 32px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--text-strong);
+      box-shadow: var(--btn-glow);
+    }
+
+    .hp-font-btn:hover,
+    .hp-fold-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--btn-glow-hover);
+      color: var(--text-strong);
+    }
+
+    .hp-fold-btn {
+      padding: 4px 10px;
+      min-height: 30px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .hp-fold-collapsed {
+      color: var(--text-strong);
+      border-color: var(--border-strong);
+      box-shadow: var(--btn-glow);
+    }
+
+    .hp-seg-label-short { display: none; }
+    @media (max-width: 640px) {
+      .hp-seg-label-full { display: none; }
+      .hp-seg-label-short { display: inline; }
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+      color: var(--text-strong);
+      box-shadow: var(--btn-glow);
+    }
+
+    .btn.primary {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    .btn.primary:hover {
+      box-shadow: var(--btn-glow-hover);
+    }
+
+    .btn.danger {
+      background: rgba(244, 63, 94, 0.12);
+      border-color: rgba(251, 113, 133, 0.38);
+      color: var(--danger);
+    }
+
+    .btn.danger:hover {
+      border-color: var(--danger);
+      background: rgba(244, 63, 94, 0.22);
+    }
+
+    /* Summary Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .stats-grid.cols-5 {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+
+    @media (max-width: 1020px) {
+      .stats-grid.cols-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 820px) {
+      .stats-grid,
+      .stats-grid.cols-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 18px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      color: var(--label);
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 27px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--title-core);
+      text-shadow: var(--title-shadow);
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .stat-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-shadow: none;
+      letter-spacing: 0;
+    }
+
+    .stat-card.done .stat-label { color: var(--green); }
+    .stat-card.matched .stat-label { color: var(--accent); }
+    .stat-card.todo .stat-label { color: var(--amber); }
+    .stat-card.wip .stat-label { color: var(--accent); }
+    .stat-card.uploaded .stat-label { color: var(--blue-up); }
+
+    .overall-progress {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 18px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--green));
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.upload-fill {
+      background: linear-gradient(90deg, var(--accent), var(--blue-up));
+    }
+
+    .progress-pct {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--green);
+      min-width: 58px;
+      text-align: right;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 30;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 34px 9px 34px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      font-size: 14px;
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 5px;
+      display: none;
+    }
+
+    .clear-search.visible { display: block; }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+
+    .pill.active {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .segmented button.active {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    /* Category Accordion */
+    .category-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .category-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .category-header {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--text);
+      padding: 14px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .category-header:hover {
+      background: var(--bg-hover);
+    }
+
+    .cat-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .chevron {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .category-card.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .cat-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--h2-color);
+      text-shadow: var(--h2-shadow);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .cat-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .cat-mini-bar {
+      width: 90px;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    @media (max-width: 600px) {
+      .cat-mini-bar { display: none; }
+    }
+
+    .cat-mini-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .cat-mini-fill.upload {
+      background: var(--blue-up);
+    }
+
+    .cat-badge {
+      font-size: 12.5px;
+      font-weight: 650;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    .cat-badge.has-done {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: var(--green);
+    }
+
+    .cat-badge.has-uploaded {
+      background: var(--blue-up-soft);
+      border-color: rgba(96, 165, 250, 0.4);
+      color: var(--blue-up);
+    }
+
+    .cat-batch-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-muted);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s;
+    }
+
+    .cat-batch-btn:hover {
+      border-color: var(--green);
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .cat-batch-btn.upload-batch:hover {
+      border-color: var(--blue-up);
+      color: var(--blue-up);
+      background: var(--blue-up-soft);
+    }
+
+    .cat-batch-btn.is-all {
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+      background: var(--amber-soft);
+    }
+
+    .cat-batch-btn.is-all:hover {
+      border-color: var(--amber);
+      filter: brightness(1.08);
+    }
+
+    .category-body {
+      border-top: 1px solid var(--border);
+    }
+
+    .category-card.collapsed .category-body {
+      display: none;
+    }
+
+    /* Item Row (Songs & Videos) */
+    .song-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 11px 18px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+    }
+
+    .song-row:last-child {
+      border-bottom: none;
+    }
+
+    .song-row:hover {
+      background: var(--bg-hover);
+    }
+
+    .song-row.is-done {
+      background: rgba(34, 197, 94, 0.035);
+    }
+
+    .song-row.is-uploaded {
+      background: rgba(96, 165, 250, 0.045);
+    }
+
+    .song-row.is-playing {
+      background: rgba(56, 189, 248, 0.09);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .check-wrap {
+      padding-top: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .song-checkbox {
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: var(--bg);
+      cursor: pointer;
+      display: grid;
+      place-content: center;
+      transition: all 0.14s ease;
+      margin: 0;
+    }
+
+    .song-checkbox:hover {
+      border-color: var(--green);
+    }
+
+    .song-checkbox:checked {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .song-checkbox.upload-box:hover {
+      border-color: var(--blue-up);
+    }
+
+    .song-checkbox.upload-box:checked {
+      background: var(--blue-up);
+      border-color: var(--blue-up);
+    }
+
+    .song-checkbox:checked::after {
+      content: "✓";
+      color: #050b12;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .upload-label-inline {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .upload-label-inline.uploaded {
+      color: var(--blue-up);
+      font-weight: 650;
+    }
+
+    .song-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .song-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .song-title {
+      font-size: 14.5px;
+      font-weight: 650;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .song-title.clickable {
+      cursor: pointer;
+      transition: color 0.14s;
+    }
+
+    .song-title.clickable:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .song-artist {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .tag {
+      font-size: 11.5px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      background: var(--bg);
+      white-space: nowrap;
+    }
+
+    .tag.video-auto {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.35);
+      color: var(--green);
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .tag.video-manual {
+      background: var(--purple-soft);
+      border-color: rgba(167, 139, 250, 0.35);
+      color: var(--purple);
+      font-weight: 600;
+    }
+
+    .tag.video-unchecked {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.35);
+      color: var(--amber);
+      cursor: pointer;
+    }
+
+    .tag.uploaded-badge {
+      background: var(--blue-up-soft);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: var(--blue-up);
+      font-weight: 650;
+    }
+
+    .tag.version-badge {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--accent);
+    }
+
+    .tag.status-uploaded {
+      background: var(--blue-up-soft);
+      border-color: rgba(96, 165, 250, 0.45);
+      color: var(--blue-up);
+      font-weight: 650;
+    }
+
+    .tag.status-done {
+      background: var(--green-soft);
+      border-color: rgba(34, 197, 94, 0.38);
+      color: var(--green);
+      font-weight: 650;
+    }
+
+    .tag.status-wip {
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.42);
+      color: var(--amber);
+      font-weight: 650;
+    }
+
+    .tag.status-todo {
+      background: var(--bg);
+      border-color: var(--border);
+      color: var(--text-dim);
+    }
+
+    .tag.new-badge {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--amber);
+      font-weight: 700;
+    }
+
+    /* Pipeline Dots */
+    .pipeline-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      vertical-align: middle;
+    }
+
+    .pipe-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border-strong);
+      background: transparent;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .pipe-dot.done {
+      background: var(--green);
+      border-color: var(--green);
+    }
+
+    .pipe-dot.partial {
+      background: var(--amber);
+      border-color: var(--amber);
+      animation: pipePulse 1.6s ease-in-out infinite;
+    }
+
+    @keyframes pipePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.18); }
+    }
+
+    .pipe-text {
+      font-size: 11px;
+      font-weight: 650;
+      color: var(--text-muted);
+      margin-left: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Recent Activity Panel */
+    .recent-panel-wrap {
+      margin-bottom: 16px;
+    }
+
+    .recent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 900px) {
+      .recent-grid { grid-template-columns: 1fr; }
+    }
+
+    .recent-col {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .recent-col-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .recent-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    .recent-item:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .recent-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .recent-cover {
+      width: 64px;
+      height: 40px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--bg);
+    }
+
+    .video-cover-btn {
+      position: relative;
+      width: 120px;
+      height: 68px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      flex-shrink: 0;
+      padding: 0;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.16s, transform 0.16s, box-shadow 0.16s;
+    }
+
+    .video-cover-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+
+    .video-cover-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .video-cover-play {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.28);
+      color: #fff;
+      font-size: 16px;
+      opacity: 0;
+      transition: opacity 0.15s;
+      pointer-events: none;
+    }
+
+    .video-cover-btn:hover .video-cover-play {
+      opacity: 1;
+    }
+
+    .video-cover-badge {
+      position: absolute;
+      right: 4px;
+      bottom: 4px;
+      font-size: 10px;
+      line-height: 1.25;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(7, 11, 16, 0.78);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      pointer-events: none;
+    }
+
+    .video-cover-badge.is-frame {
+      color: var(--accent);
+      border-color: rgba(169, 200, 224, 0.35);
+    }
+
+    .video-cover-offline {
+      font-size: 11px;
+      color: var(--text-dim);
+      text-align: center;
+      padding: 4px;
+      line-height: 1.3;
+    }
+
+    @media (max-width: 720px) {
+      .video-cover-btn {
+        width: 96px;
+        height: 54px;
+      }
+    }
+
+    .recent-item-info {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .recent-item-title {
+      font-size: 13.5px;
+      font-weight: 650;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .recent-item-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .recent-empty {
+      font-size: 12.5px;
+      color: var(--text-dim);
+      padding: 16px 8px;
+      text-align: center;
+    }
+
+    .song-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .action-btn {
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 550;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.14s;
+    }
+
+    .action-btn:hover {
+      color: var(--text);
+      background: var(--bg);
+      border-color: var(--border-strong);
+    }
+
+    .action-btn.play-btn {
+      border-color: rgba(56, 189, 248, 0.4);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .action-btn.play-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .action-btn.play-btn.playing {
+      background: var(--btn-bg);
+      color: var(--btn-text);
+      border-color: var(--btn-border);
+      box-shadow: var(--btn-glow);
+    }
+
+    .action-btn.watch-btn {
+      border-color: rgba(34, 197, 94, 0.4);
+      color: var(--green);
+      background: var(--green-soft);
+    }
+
+    .action-btn.watch-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .song-note-display {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--accent);
+      background: var(--accent-soft);
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .video-paths {
+      margin-top: 8px;
+      padding: 8px 11px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .video-paths.open {
+      display: flex;
+    }
+
+    .video-path-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--text-muted);
+      font-family: Consolas, "Courier New", monospace;
+      word-break: break-all;
+    }
+
+    .mini-btn-group {
+      display: inline-flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    .copy-mini {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      border-radius: 5px;
+      padding: 2px 7px;
+      font-size: 11px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .copy-mini:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--bg-card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    /* Sticky Bottom Audio Player */
+    .audio-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      background: var(--bg-elevated);
+      border-top: 1px solid var(--border-strong);
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+      padding: 10px 20px;
+      display: none;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .audio-bar.visible {
+      display: flex;
+      flex-wrap: wrap;
+    }
+
+    .player-meta {
+      min-width: 190px;
+      max-width: 280px;
+      flex-shrink: 0;
+    }
+
+    .player-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-artist {
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      font-size: 14px;
+    }
+
+    .player-btn.main-play {
+      width: 38px;
+      height: 38px;
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+      box-shadow: var(--btn-glow);
+    }
+
+    .player-seek-wrap {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-time {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      min-width: 40px;
+    }
+
+    .seek-slider {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .player-extra {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Video Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .video-modal {
+      width: 100%;
+      max-width: 980px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+
+    .modal-header {
+      padding: 13px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-body {
+      padding: 14px 18px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .video-player-el {
+      width: 100%;
+      max-height: 62vh;
+      background: #000;
+      border-radius: 10px;
+      outline: none;
+    }
+
+    .modal-info-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .modal-path-code {
+      font-family: Consolas, monospace;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 7px;
+      word-break: break-all;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 84px;
+      right: 22px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      box-shadow: var(--shadow);
+      z-index: 99;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      max-width: 460px;
+      word-break: break-all;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast-undo {
+      border: 1px solid var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-radius: 6px;
+      padding: 2px 9px;
+      font-size: 12px;
+      font-weight: 650;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .toast-undo:hover {
+      background: var(--btn-bg);
+      border-color: var(--btn-border);
+      color: var(--btn-text);
+    }
+
+    .footer-tip {
+      margin-top: 22px;
+      font-size: 12.5px;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .footer-tip code {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--text-muted);
+    }
+
+    /* Embedded Tool Frame */
+    .tool-view-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-view-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--h2-color);
+      text-shadow: var(--h2-shadow);
+    }
+
+    .tool-frame {
+      width: 100%;
+      height: calc(100vh - 170px);
+      min-height: 680px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appShell">
+    <div class="sider-backdrop" id="siderBackdrop"></div>
+
+    <!-- Collapsible Sidebar (sub-portal style) -->
+    <aside class="app-sider" id="appSider" aria-label="侧边导航与主题控制">
+      <div class="sider-logo hp-title" id="siderLogo" title="回到歌曲曲库追踪">
+        <span class="sider-logo-icon">✸</span>
+        <span class="sider-brand-txt">MV 追踪看板</span>
+      </div>
+
+      <nav class="sider-nav" aria-label="主导航">
+        <div class="sider-group-title">工作区导航</div>
+        <button class="sider-nav-item active" id="tabSongs" title="歌曲曲库追踪">
+          <span class="sider-nav-left"><span class="sider-nav-icon">🎵</span><span class="sider-label">歌曲曲库追踪</span></span>
+          <span class="sider-badge" id="tabSongsCount">0</span>
+        </button>
+        <button class="sider-nav-item" id="tabVideos" title="成品视频库（点击观看 & 上传记录）">
+          <span class="sider-nav-left"><span class="sider-nav-icon">🎬</span><span class="sider-label">成品视频库</span></span>
+          <span class="sider-badge" id="tabVideosCount">0</span>
+        </button>
+        <button class="sider-nav-item" id="tabCommands" title="快捷指令手册">
+          <span class="sider-nav-left"><span class="sider-nav-icon">📖</span><span class="sider-label">快捷指令手册</span></span>
+        </button>
+        <button class="sider-nav-item" id="tabPrompt" title="MV 提示词工作台">
+          <span class="sider-nav-left"><span class="sider-nav-icon">🪄</span><span class="sider-label">MV 提示词工作台</span></span>
+        </button>
+        <button class="sider-nav-item" id="tabKugou" title="酷狗音乐解密转 MP3（拖拽/路径批量转换）">
+          <span class="sider-nav-left"><span class="sider-nav-icon">🎧</span><span class="sider-label">酷狗转 MP3</span></span>
+        </button>
+      </nav>
+
+      <div class="sider-spacer"></div>
+
+      <div class="sider-actions">
+        <button type="button" class="sider-btn" id="siderAutoScanBtn" title="开启或暂停后台定时自动扫描更新">
+          <span id="siderAutoScanIcon">⚡</span>
+          <span class="sider-label" id="siderAutoScanLabel">自动更新：开 (30s)</span>
+        </button>
+
+        <button type="button" class="sider-btn" id="siderRescanBtn" title="立即重新扫描曲库、工程目录与成品视频">
+          <span>🔄</span>
+          <span class="sider-label">立即扫描更新</span>
+        </button>
+
+        <button type="button" class="sider-btn" id="siderPathsBtn" title="配置扫描目录（支持相对路径，迁移文件夹或换电脑可直接修改）">
+          <span>⚙</span>
+          <span class="sider-label">扫描路径设置</span>
+        </button>
+
+        <div class="sider-theme-box">
+          <button type="button" class="sider-btn primary-glow" id="siderThemeBtn" title="点击切换主题颜色">
+            <span id="siderThemeIcon">✸</span>
+            <span class="sider-label" id="siderThemeLabel">主题：爆破圣银</span>
+          </button>
+          <div class="sider-theme-pills" id="siderThemePills"></div>
+        </div>
+
+        <button type="button" class="sider-btn" id="siderFontBtn" title="点击切换界面字体">
+          <span id="siderFontIcon">✒</span>
+          <span class="sider-label" id="siderFontLabel">字体：魔法宋</span>
+        </button>
+
+        <button type="button" class="sider-collapse-btn" id="siderCollapseBtn" title="收起/展开侧边栏">
+          <span id="siderCollapseIcon">◧</span>
+          <span class="sider-label" id="siderCollapseLabel">收起侧边栏</span>
+        </button>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <div class="container">
+        <header class="header">
+          <div class="title-area">
+            <h1 class="hp-title">
+              <button type="button" class="hamburger-btn" id="mobileMenuBtn" aria-label="打开导航菜单">☰</button>
+              <button type="button" class="desktop-fold-trigger" id="desktopSiderToggle" title="收起/展开侧边栏">◧</button>
+              <span>🎵 歌曲与视频制作追踪看板</span>
+              <span class="server-badge offline" id="serverBadge">🟡 静态浏览模式</span>
+            </h1>
+            <div class="subtitle">
+              <span>曲库: <code id="hdrMusicRoot">--</code></span>
+              <span>视频: <code id="hdrVideoBuildRoot">--</code> &amp; <code id="hdrWorkspaceRoot">--</code></span>
+              <span>工程: <code id="hdrProjRoot">--</code></span>
+              <span id="scanTime">扫描时间: --</span>
+              <span id="autoScanStatus" class="auto-scan-status" style="display:none;"></span>
+            </div>
+          </div>
+          <div class="header-right">
+            <div class="hp-switcher" id="hpSwitcher" role="group" aria-label="主题与字体切换"></div>
+            <div class="header-actions">
+              <button class="btn" id="rescanBtn" title="立即重新扫描曲库、工程目录与成品视频">🔄 立即扫描</button>
+              <button class="btn auto-on" id="autoScanToggleBtn" title="开启或暂停后台定时自动扫描更新">⚡ 自动更新: 开 (30s)</button>
+              <select class="auto-scan-select" id="autoScanIntervalSelect" title="后台自动扫描检查周期" aria-label="自动扫描间隔">
+                <option value="15">每 15 秒</option>
+                <option value="30" selected>每 30 秒</option>
+                <option value="60">每 1 分钟</option>
+                <option value="120">每 2 分钟</option>
+                <option value="300">每 5 分钟</option>
+              </select>
+              <button class="btn" id="exportBtn">📤 导出记录</button>
+              <button class="btn" id="importBtn">📥 导入记录</button>
+              <input type="file" id="importFile" accept=".json" style="display:none" />
+              <button class="btn danger" id="resetBtn" title="清除手动勾选与备注">↺ 重置手动记录</button>
+            </div>
+          </div>
+        </header>
+
+        <div id="trackerView">
+      <section class="stats-grid" id="statsGrid"></section>
+
+      <div class="overall-progress">
+        <span id="progressTitle" style="font-size:13px;font-weight:600;color:var(--text-muted);white-space:nowrap;">总完成度</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="overallFill" style="width:0%"></div>
+        </div>
+        <span class="progress-pct" id="overallPct">0%</span>
+      </div>
+
+      <section class="recent-panel-wrap" id="recentPanel"></section>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-box">
+            <span class="search-icon">🔍</span>
+            <input type="text" id="searchInput" placeholder="搜索歌名、歌手、制作状态、视频文件名、路径或备注..." />
+            <button class="clear-search" id="clearSearch" title="清空搜索">✕</button>
+          </div>
+
+          <div class="segmented" id="groupSwitcher"></div>
+          <div class="segmented" id="sortSwitcher"></div>
+
+          <div class="pill-group">
+            <button class="btn" id="expandAllBtn">▾ 全部展开</button>
+            <button class="btn" id="collapseAllBtn">▸ 全部折叠</button>
+          </div>
+        </div>
+
+        <div class="toolbar-row">
+          <div class="pill-group" id="filterPills"></div>
+          <div style="font-size:12.5px;color:var(--text-muted);" id="visibleCountLabel">显示 0 项</div>
+        </div>
+      </div>
+
+      <main class="category-list" id="categoryList"></main>
+    </div>
+
+    <div id="toolView" style="display:none">
+      <div class="tool-view-header">
+        <span class="tool-view-title" id="toolTitle">工具</span>
+        <div class="header-actions">
+          <button class="btn" id="toolOpenNewBtn">🔗 新窗口打开</button>
+          <button class="btn" id="toolReloadBtn">🔄 重新加载</button>
+        </div>
+      </div>
+      <iframe id="toolFrame" class="tool-frame" title="tool"></iframe>
+    </div>
+
+        <div class="footer-tip">
+          <div>状态流转：<code>⏳ 未开始</code> → <code>🛠️ 制作中</code>（自动识别工程 7 步进度）→ <code>✅ 已出成品</code> → <code>🚀 已上传</code>。</div>
+          <div>内嵌工具：<code>📖 快捷指令手册</code>、<code>🪄 MV 提示词工作台</code> 与 <code>🎧 酷狗转 MP3</code> 均已整合进本地服务与 <code>tools/</code> 目录。</div>
+          <div>双击文件夹内的 <code>启动看板.bat</code> 启动本地服务后，支持<strong>直接点击跳到 Windows 文件夹并选中文件</strong>、<strong>网页内试听歌曲</strong>、<strong>网页内观看成品视频</strong>，并将勾选与“已上传”状态永久保存到 <code>tracker_state.json</code>。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Bottom Audio Player -->
+  <div class="audio-bar" id="audioBar">
+    <div class="player-meta">
+      <div class="player-title" id="playerTitle">--</div>
+      <div class="player-artist" id="playerArtist">--</div>
+    </div>
+    <div class="player-controls">
+      <button class="player-btn" id="prevSongBtn" title="上一首">⏮</button>
+      <button class="player-btn main-play" id="playPauseBtn" title="播放/暂停">▶</button>
+      <button class="player-btn" id="nextSongBtn" title="下一首">⏭</button>
+    </div>
+    <div class="player-seek-wrap">
+      <span class="player-time" id="curTime">0:00</span>
+      <input type="range" class="seek-slider" id="seekBar" min="0" max="100" value="0" step="0.1" />
+      <span class="player-time" id="durTime">0:00</span>
+    </div>
+    <div class="player-extra">
+      <span style="font-size:13px;" title="音量">🔊</span>
+      <input type="range" id="volBar" min="0" max="1" step="0.05" value="0.85" style="width:74px;accent-color:var(--accent);" />
+      <button class="btn" id="playerRevealBtn" title="在文件夹中定位此歌曲">📂 文件夹</button>
+      <button class="btn" id="playerSystemBtn" title="用系统默认播放器打开">🎧 系统播放</button>
+      <button class="btn" id="closePlayerBtn" title="关闭播放器">✕</button>
+    </div>
+    <audio id="audioEl" preload="metadata"></audio>
+  </div>
+
+  <!-- Video Preview Modal -->
+  <div class="modal-backdrop" id="videoModalBackdrop">
+    <div class="video-modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <div class="modal-title" id="modalVideoTitle">视频预览</div>
+        <button class="btn" id="closeVideoModalBtn">✕ 关闭</button>
+      </div>
+      <div class="modal-body">
+        <video class="video-player-el" id="videoEl" controls playsinline></video>
+        <div class="pill-group" id="modalVersions" style="display:none;"></div>
+        <div class="modal-info-row">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label style="display:inline-flex;align-items:center;gap:7px;cursor:pointer;font-weight:650;color:var(--text);">
+              <input type="checkbox" class="song-checkbox upload-box" id="modalUploadCheck" />
+              <span id="modalUploadText">标记为已上传</span>
+            </label>
+            <span class="tag" id="modalMetaTag"></span>
+          </div>
+          <div class="mini-btn-group">
+            <button class="btn" id="modalRevealBtn">📂 跳到文件夹</button>
+            <button class="btn" id="modalSystemBtn">🖥 系统播放器</button>
+            <button class="btn" id="modalCopyBtn">📋 复制路径</button>
+          </div>
+        </div>
+        <div class="modal-path-code" id="modalPathCode"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paths Config Modal -->
+  <div class="modal-backdrop" id="pathsModalBackdrop">
+    <div class="video-modal" role="dialog" aria-modal="true" style="max-width:680px;">
+      <div class="modal-header">
+        <div class="modal-title">⚙ 扫描路径配置（支持绝对路径与相对路径）</div>
+        <button class="btn" id="closePathsModalBtn">✕ 关闭</button>
+      </div>
+      <div class="modal-body" style="gap:12px;">
+        <div style="font-size:12px;color:var(--muted);line-height:1.6;">
+          配置保存至当前项目目录下的 <code>tracker_config.json</code>。留空将使用默认路径或按项目所在位置自动推断；支持填相对路径（如 <code>..</code> 或 <code>./music</code>）。
+        </div>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text);">
+          <span>🎵 歌曲曲库根目录 (musicRoot)</span>
+          <input type="text" class="search-input" id="cfgMusicInput" style="min-width:0;width:100%;" placeholder="例如 D:\yx\KugouMusicDownloads 或 ./music" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text);">
+          <span>🎬 VideoBuild 成品目录 (videoBuildRoot)</span>
+          <input type="text" class="search-input" id="cfgVideoBuildInput" style="min-width:0;width:100%;" placeholder="例如 G:\VideoBuild" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text);">
+          <span>🗂 最新工作区目录 (workspaceRoot)</span>
+          <input type="text" class="search-input" id="cfgWorkspaceInput" style="min-width:0;width:100%;" placeholder="例如 g:\g_bilibli_video" />
+        </label>
+        <label style="display:flex;flex-direction:column;gap:5px;font-size:12.5px;color:var(--text);">
+          <span>🛠 工程根目录 (biliProjRoot)</span>
+          <input type="text" class="search-input" id="cfgProjInput" style="min-width:0;width:100%;" placeholder="例如 D:\yx\bilibi_video 或 .." />
+        </label>
+        <div style="border-top:1px solid var(--border,rgba(255,255,255,0.12));padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:13px;font-weight:600;color:var(--text);">📱 手机访问 / 导入旧数据</div>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer;">
+            <input type="checkbox" id="cfgLanEnabled" />
+            <span>允许同一局域网的手机通过令牌访问（修改保存后需重启软件生效）</span>
+          </label>
+          <div id="cfgLanUrlsBox" style="display:none;font-size:12px;color:var(--muted);background:rgba(0,0,0,0.2);padding:8px 10px;border-radius:8px;word-break:break-all;"></div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input type="text" class="search-input" id="cfgLegacyDirInput" style="flex:1;min-width:200px;" value="D:\yx\bilibi_video\a_song_video_tracker" placeholder="旧版目录路径" />
+            <button class="btn" id="importLegacyBtn" type="button">📦 导入旧数据</button>
+          </div>
+          <div id="cfgDataDirHint" style="font-size:11.5px;color:var(--muted);"></div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:4px;">
+          <button class="btn" id="resetPathsCfgBtn" title="清空自定义配置，恢复默认/自动探测">恢复默认</button>
+          <button class="btn primary" id="savePathsCfgBtn">💾 保存并立即扫描</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    (function () {
+      let DATA = window.SONG_TRACKER_DATA;
+      if (!DATA) {
+        document.getElementById("categoryList").innerHTML =
+          '<div class="empty-state">未找到 <code>data.js</code>，请先运行 <code>python scan_and_build.py</code> 生成数据。</div>';
+        return;
+      }
+
+      const STORAGE_KEY = "song_video_tracker_state_v2";
+      const LEGACY_KEY = "song_video_tracker_state_v1";
+      const DEFAULT_HP_THEME = "bombarda";
+      const DEFAULT_HP_FONT = "magic";
+      const HP_THEMES = [
+        { key: "bombarda", label: "爆破圣银", short: "圣银", icon: "✸", bg: "#12161a" },
+        { key: "patronus", label: "守护神冰蓝", short: "冰蓝", icon: "✦", bg: "#050b12" },
+        { key: "obsidian", label: "暗夜墨金", short: "墨金", icon: "✧", bg: "#070b10" },
+      ];
+      const HP_FONTS = [
+        { key: "magic", label: "魔法宋", short: "宋体", icon: "✒" },
+        { key: "brush", label: "狂武毛笔", short: "毛笔", icon: "墨" },
+        { key: "xiaowei", label: "站酷小薇", short: "小薇", icon: "薇" },
+      ];
+      const THEME_MAP = Object.fromEntries(HP_THEMES.map((t) => [t.key, t]));
+      const FONT_MAP = Object.fromEntries(HP_FONTS.map((f) => [f.key, f]));
+      const TOOL_PAGES = {
+        commands: { title: "📖 视频工程快捷指令手册", src: "./tools/命令快捷手册.html" },
+        prompt: { title: "🪄 MV 提示词工作台", src: "./tools/mv_prompt_builder.html" },
+        kugou: { title: "🎧 酷狗音乐 → MP3 批量解密转换", src: "./tools/kugou2mp3.html" },
+      };
+
+      let serverOnline = false;
+      let state = loadLocalState();
+      let activeTab = state.activeTab || "songs"; // "songs" | "videos" | "commands" | "prompt" | "kugou"
+      let currentToolKey = null;
+      let pendingKugouPath = "";
+      let songFilter = "all";
+      let videoFilter = "all";
+      let searchQuery = "";
+      let openVideoPaths = new Set();
+      let openAudioPaths = new Set();
+      let showAllRecentDone = false;
+      let lastKnownDataVersion = (DATA.contentHash && DATA.generatedAt) ? `${DATA.contentHash}:${DATA.generatedAt}` : "";
+      let isReloadingData = false;
+      let autoScanPollTimer = null;
+
+      // Playback & modal state
+      let currentPlayingSongId = null;
+      let currentPlayingAudioPath = null;
+      let visibleSongPlayQueue = [];
+      let visibleSongsByCat = {};
+      let visibleVideosByCat = {};
+      let currentModalVideos = [];
+      let currentModalIdx = 0;
+
+      const audioEl = document.getElementById("audioEl");
+      const videoEl = document.getElementById("videoEl");
+
+      function defaultState() {
+        return {
+          overrides: {},      // songId -> true/false
+          notes: {},          // songId -> string
+          uploadedVideos: {}, // video full_path -> true
+          videoNotes: {},     // video full_path -> string
+          collapsed: {},      // key -> boolean
+          groupMode: "smart", // songs: "smart" | "folder"
+          videoGroupMode: "category", // videos: "category" | "batch"
+          songSort: "name",   // "name" | "recent"
+          videoSort: "default", // "default" | "recent"
+          activeTab: "songs",
+          hpTheme: DEFAULT_HP_THEME,
+          hpFont: DEFAULT_HP_FONT,
+          siderCollapsed: false,
+          themeFolded: false,
+          autoScanEnabled: true,
+          autoScanInterval: 30,
+        };
+      }
+
+      function normalizeThemeState(obj) {
+        if (!THEME_MAP[obj.hpTheme]) obj.hpTheme = DEFAULT_HP_THEME;
+        if (!FONT_MAP[obj.hpFont]) obj.hpFont = DEFAULT_HP_FONT;
+        return obj;
+      }
+
+      function loadLocalState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_KEY);
+          if (raw) {
+            return normalizeThemeState(Object.assign(defaultState(), JSON.parse(raw)));
+          }
+        } catch (e) {}
+        return defaultState();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+        if (serverOnline) {
+          fetch("/api/state", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(state),
+          }).catch(() => {});
+        }
+      }
+
+      function formatIntervalShort(sec) {
+        const s = Number(sec) || 30;
+        if (s >= 60 && s % 60 === 0) return `${s / 60}m`;
+        return `${s}s`;
+      }
+
+      function renderAutoScanUI(autoInfo) {
+        const enabled = autoInfo && typeof autoInfo.enabled === "boolean"
+          ? autoInfo.enabled
+          : (state.autoScanEnabled !== false);
+        const intervalSec = (autoInfo && autoInfo.intervalSec) || state.autoScanInterval || 30;
+        const scanning = Boolean(autoInfo && autoInfo.scanning);
+        const lastScanAt = (autoInfo && autoInfo.lastScanAt) || "";
+
+        state.autoScanEnabled = enabled;
+        state.autoScanInterval = intervalSec;
+
+        const toggleBtn = document.getElementById("autoScanToggleBtn");
+        const siderAutoBtn = document.getElementById("siderAutoScanBtn");
+        const siderAutoIcon = document.getElementById("siderAutoScanIcon");
+        const siderAutoLabel = document.getElementById("siderAutoScanLabel");
+        const selectEl = document.getElementById("autoScanIntervalSelect");
+        const statusEl = document.getElementById("autoScanStatus");
+        const badgeEl = document.getElementById("serverBadge");
+
+        if (toggleBtn) {
+          toggleBtn.style.display = "inline-flex";
+          toggleBtn.classList.toggle("auto-on", enabled);
+          toggleBtn.textContent = enabled ? `⚡ 自动更新: 开 (${formatIntervalShort(intervalSec)})` : "⏸ 自动更新: 关";
+        }
+        if (siderAutoBtn) {
+          siderAutoBtn.style.borderColor = enabled ? "rgba(94, 234, 212, 0.45)" : "";
+          siderAutoBtn.style.color = enabled ? "var(--green)" : "";
+        }
+        if (siderAutoIcon) siderAutoIcon.textContent = enabled ? "⚡" : "⏸";
+        if (siderAutoLabel) {
+          siderAutoLabel.textContent = enabled ? `自动更新：开 (${formatIntervalShort(intervalSec)})` : "自动更新：关";
+        }
+        if (selectEl) {
+          selectEl.style.display = "inline-block";
+          const valStr = String(intervalSec);
+          if ([...selectEl.options].some((o) => o.value === valStr)) {
+            selectEl.value = valStr;
+          }
+        }
+        if (badgeEl && serverOnline) {
+          badgeEl.className = "server-badge online";
+          badgeEl.textContent = enabled
+            ? `🟢 本地服务已连接（自动更新 ${formatIntervalShort(intervalSec)}）`
+            : "🟢 本地服务已连接（手动扫描模式）";
+        }
+        if (statusEl) {
+          statusEl.style.display = "inline";
+          if (!serverOnline) {
+            statusEl.className = "auto-scan-status paused";
+            statusEl.textContent = "💡 双击「启动看板.bat」后启用自动扫描与跳转";
+          } else if (scanning) {
+            statusEl.className = "auto-scan-status scanning";
+            statusEl.textContent = "🔄 后台扫描中...";
+          } else if (enabled) {
+            statusEl.className = "auto-scan-status";
+            const shortTime = lastScanAt ? lastScanAt.slice(11) : "等待中";
+            statusEl.textContent = `⚡ 自动监测中 · 上次检查: ${shortTime}`;
+          } else {
+            statusEl.className = "auto-scan-status paused";
+            statusEl.textContent = "⏸ 自动更新已暂停";
+          }
+        }
+      }
+
+      async function reloadTrackerData({ silent = false, expectedVersion = "" } = {}) {
+        if (!serverOnline || isReloadingData) return false;
+        isReloadingData = true;
+        try {
+          const res = await fetch("/api/data", { cache: "no-store" });
+          if (!res.ok) return false;
+          const j = await res.json();
+          if (!j || !j.ok || !j.data) return false;
+
+          const prevSongs = (DATA.songs || []).length;
+          const prevMatched = (DATA.songs || []).filter((s) => s.hasVideo).length;
+          const prevWip = (DATA.songs || []).filter((s) => getSongProdStatus(s) === "wip").length;
+          const prevVideos = (DATA.allVideos || []).length;
+
+          const nextData = j.data;
+          DATA = nextData;
+          window.SONG_TRACKER_DATA = nextData;
+          lastKnownDataVersion = expectedVersion ||
+            ((nextData.contentHash && nextData.generatedAt) ? `${nextData.contentHash}:${nextData.generatedAt}` : "");
+          render();
+
+          const nextSongs = (nextData.songs || []).length;
+          const nextMatched = (nextData.songs || []).filter((s) => s.hasVideo).length;
+          const nextWip = (nextData.songs || []).filter((s) => getSongProdStatus(s) === "wip").length;
+          const nextVideos = (nextData.allVideos || []).length;
+
+          if (!silent) {
+            const diffs = [];
+            if (nextSongs !== prevSongs) diffs.push(`歌曲 ${prevSongs}→${nextSongs}`);
+            if (nextMatched !== prevMatched) diffs.push(`成品歌曲 ${prevMatched}→${nextMatched}`);
+            if (nextWip !== prevWip) diffs.push(`制作中 ${prevWip}→${nextWip}`);
+            if (nextVideos !== prevVideos) diffs.push(`视频 ${prevVideos}→${nextVideos}`);
+            showToast(
+              diffs.length
+                ? `🔄 检测到制作变更，看板已自动更新（${diffs.join("，")}）`
+                : `🔄 检测到工程进度更新，看板已自动刷新 (${nextData.generatedAt || ""})`
+            );
+          }
+          return true;
+        } catch (e) {
+          return false;
+        } finally {
+          isReloadingData = false;
+        }
+      }
+
+      async function pollServerForUpdates() {
+        if (!serverOnline || document.visibilityState === "hidden") return;
+        try {
+          const r = await fetch("/api/ping", { cache: "no-store" });
+          if (!r.ok) return;
+          const j = await r.json();
+          if (!j || !j.ok) return;
+          if (j.autoScan) renderAutoScanUI(j.autoScan);
+
+          const versionChanged = Boolean(j.dataVersion && lastKnownDataVersion && j.dataVersion !== lastKnownDataVersion);
+          const timeChanged = Boolean(j.generatedAt && DATA.generatedAt && j.generatedAt !== DATA.generatedAt);
+          if (versionChanged || timeChanged) {
+            await reloadTrackerData({ silent: false, expectedVersion: j.dataVersion || "" });
+          }
+        } catch (e) {}
+      }
+
+      function startAutoScanPolling() {
+        if (autoScanPollTimer) clearInterval(autoScanPollTimer);
+        autoScanPollTimer = setInterval(pollServerForUpdates, 5000);
+        if (!startAutoScanPolling._visBound) {
+          startAutoScanPolling._visBound = true;
+          document.addEventListener("visibilitychange", () => {
+            if (document.visibilityState === "visible") pollServerForUpdates();
+          });
+        }
+      }
+
+      async function detectServerAndSync() {
+        if (window.location.protocol === "file:") return;
+        try {
+          const r = await fetch("/api/ping", { cache: "no-store" });
+          if (!r.ok) return;
+          const j = await r.json();
+          if (j && j.ok) {
+            serverOnline = true;
+            document.getElementById("rescanBtn").style.display = "inline-flex";
+
+            const sr = await fetch("/api/state", { cache: "no-store" });
+            if (sr.ok) {
+              const sj = await sr.json();
+              if (sj && sj.ok && sj.state) {
+                state = normalizeThemeState(Object.assign(defaultState(), sj.state));
+                activeTab = state.activeTab || activeTab;
+                applyTheme();
+              } else {
+                // Seed server state from browser if first launch
+                saveState();
+              }
+            }
+            renderAutoScanUI(j.autoScan);
+            render();
+            if (j.dataVersion && lastKnownDataVersion && j.dataVersion !== lastKnownDataVersion) {
+              await reloadTrackerData({ silent: true, expectedVersion: j.dataVersion });
+            } else if (j.dataVersion && !lastKnownDataVersion) {
+              lastKnownDataVersion = j.dataVersion;
+            }
+            startAutoScanPolling();
+          }
+        } catch (e) {}
+      }
+
+      function showToast(msg, undoFn) {
+        const el = document.getElementById("toast");
+        el.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = msg;
+        el.appendChild(span);
+        if (typeof undoFn === "function") {
+          const btn = document.createElement("button");
+          btn.className = "toast-undo";
+          btn.textContent = "撤销";
+          btn.addEventListener("click", () => {
+            undoFn();
+            el.classList.remove("show");
+          });
+          el.appendChild(btn);
+        }
+        el.classList.add("show");
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => el.classList.remove("show"), undoFn ? 4500 : 2600);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function applyTheme() {
+        const themeKey = THEME_MAP[state.hpTheme] ? state.hpTheme : DEFAULT_HP_THEME;
+        const fontKey = FONT_MAP[state.hpFont] ? state.hpFont : DEFAULT_HP_FONT;
+        state.hpTheme = themeKey;
+        state.hpFont = fontKey;
+
+        const themeMeta = THEME_MAP[themeKey];
+        const fontMeta = FONT_MAP[fontKey];
+        document.documentElement.setAttribute("data-theme", themeKey);
+        document.documentElement.setAttribute("data-font", fontKey);
+        document.documentElement.style.backgroundColor = themeMeta.bg;
+        document.documentElement.style.colorScheme = "dark";
+        try {
+          localStorage.setItem("hp_theme", themeKey);
+          localStorage.setItem("hp_font", fontKey);
+        } catch (e) {}
+
+        // Sidebar collapsed state
+        const shell = document.getElementById("appShell");
+        if (shell) {
+          shell.classList.toggle("sider-collapsed", Boolean(state.siderCollapsed));
+        }
+        const siderLabel = document.getElementById("siderCollapseLabel");
+        if (siderLabel) siderLabel.textContent = state.siderCollapsed ? "展开侧边栏" : "收起侧边栏";
+
+        // Sync sidebar theme & font buttons
+        const sThemeIcon = document.getElementById("siderThemeIcon");
+        const sThemeLabel = document.getElementById("siderThemeLabel");
+        const sThemeBtn = document.getElementById("siderThemeBtn");
+        if (sThemeIcon) sThemeIcon.textContent = themeMeta.icon;
+        if (sThemeLabel) sThemeLabel.textContent = `主题：${themeMeta.label}`;
+        if (sThemeBtn) sThemeBtn.title = `当前主题：${themeMeta.label}（点击切换下一款主题颜色）`;
+
+        const sFontIcon = document.getElementById("siderFontIcon");
+        const sFontLabel = document.getElementById("siderFontLabel");
+        const sFontBtn = document.getElementById("siderFontBtn");
+        if (sFontIcon) sFontIcon.textContent = fontMeta.icon;
+        if (sFontLabel) sFontLabel.textContent = `字体：${fontMeta.label}`;
+        if (sFontBtn) sFontBtn.title = `当前字体：${fontMeta.label}（点击切换下一款字体）`;
+
+        const sPills = document.getElementById("siderThemePills");
+        if (sPills) {
+          sPills.innerHTML = HP_THEMES.map(
+            (t) =>
+              `<button type="button" class="sider-theme-pill ${t.key === themeKey ? "active" : ""}" data-hp-theme="${t.key}" title="切换为「${t.label}」主题">${t.icon} ${t.short}</button>`
+          ).join("");
+        }
+
+        // Sync header ThemeToggle widget
+        const switcher = document.getElementById("hpSwitcher");
+        if (switcher) {
+          if (state.themeFolded) {
+            switcher.innerHTML = `
+              <button type="button" class="hp-fold-btn hp-fold-collapsed" data-hp-fold="0" title="展开主题与字体设置（当前：${themeMeta.label} · ${fontMeta.label}）">
+                <span>${themeMeta.icon}</span>
+                <span>主题 / 字体</span>
+                <span>▾</span>
+              </button>
+            `;
+          } else {
+            const segBtns = HP_THEMES.map(
+              (t) =>
+                `<button type="button" class="hp-seg-btn ${t.key === themeKey ? "active" : ""}" data-hp-theme="${t.key}" title="切换为「${t.label}」主题">
+                  <span>${t.icon}</span>
+                  <span class="hp-seg-label-full">${t.label}</span>
+                  <span class="hp-seg-label-short">${t.short}</span>
+                </button>`
+            ).join("");
+            switcher.innerHTML = `
+              <div class="hp-seg" aria-label="颜色主题">${segBtns}</div>
+              <button type="button" class="hp-font-btn" data-hp-font-next="1" title="当前字体：${fontMeta.label}（点击切换下一款字体）">
+                <span>${fontMeta.icon}</span>
+                <span>${fontMeta.label}</span>
+              </button>
+              <button type="button" class="hp-fold-btn" data-hp-fold="1" title="折叠主题与字体栏">
+                <span>收起</span>
+                <span>▴</span>
+              </button>
+            `;
+          }
+        }
+      }
+
+      function setHpTheme(key, announce = true) {
+        if (!THEME_MAP[key] || state.hpTheme === key) return;
+        state.hpTheme = key;
+        applyTheme();
+        saveState();
+        if (announce) showToast(`已切换为「${THEME_MAP[key].label}」主题`);
+      }
+
+      function toggleHpTheme(announce = true) {
+        const idx = HP_THEMES.findIndex((t) => t.key === state.hpTheme);
+        const next = HP_THEMES[(idx + 1) % HP_THEMES.length];
+        setHpTheme(next.key, announce);
+      }
+
+      function toggleHpFont(announce = true) {
+        const idx = HP_FONTS.findIndex((f) => f.key === state.hpFont);
+        const next = HP_FONTS[(idx + 1) % HP_FONTS.length];
+        state.hpFont = next.key;
+        applyTheme();
+        saveState();
+        if (announce) showToast(`已切换为「${next.label}」字体`);
+      }
+
+      function getFullAudioPath(relPath) {
+        const root = (DATA.musicRoot || "").replace(/[\\/]+$/, "");
+        return root ? root + "\\" + relPath : relPath;
+      }
+
+      function getPrimaryAudioPath(song) {
+        if (!song.audioFiles || song.audioFiles.length === 0) return "";
+        const score = (f) => {
+          const low = f.toLowerCase();
+          let s = 0;
+          if (/\.(mp3|flac|wav|m4a)$/.test(low)) s += 100;
+          if (!low.includes("kugoumusic\\")) s += 10;
+          return s;
+        };
+        const sorted = [...song.audioFiles].sort((a, b) => score(b) - score(a));
+        return getFullAudioPath(sorted[0]);
+      }
+
+      function toMediaSrc(fullPath, kind) {
+        if (serverOnline) {
+          const ep = kind === "audio" ? "/api/audio" : "/api/media";
+          return `${ep}?path=${encodeURIComponent(fullPath)}`;
+        }
+        return "file:///" + fullPath.replace(/\\/g, "/");
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("已复制路径: " + text),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast(ok ? "已复制路径: " + text : "路径: " + text);
+        } catch (err) {
+          showToast("路径: " + text);
+        }
+      }
+
+      async function revealInFolder(fullPath) {
+        if (!fullPath) return;
+        if (serverOnline) {
+          try {
+            const res = await fetch("/api/reveal", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ path: fullPath }),
+            });
+            const j = await res.json();
+            if (j.ok) {
+              showToast("已打开文件夹并选中: " + fullPath.split(/[\\/]/).pop());
+            } else {
+              showToast("打开失败: " + (j.error || "未知错误"));
+            }
+          } catch (e) {
+            showToast("连接本地服务失败");
+          }
+        } else {
+          copyTextToClipboard(fullPath);
+          showToast("当前为静态模式，已复制路径。请双击「启动看板.bat」以支持直接弹出资源管理器！");
+        }
+      }
+
+      async function openWithSystemPlayer(fullPath) {
+        if (!fullPath) return;
+        if (serverOnline) {
+          try {
+            const res = await fetch("/api/open", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ path: fullPath }),
+            });
+            const j = await res.json();
+            if (j.ok) showToast("已调用系统播放器打开");
+            else showToast("打开失败: " + (j.error || ""));
+          } catch (e) {
+            showToast("调用系统播放器失败");
+          }
+        } else {
+          window.open("file:///" + fullPath.replace(/\\/g, "/"), "_blank");
+        }
+      }
+
+      function isSongDone(song) {
+        if (Object.prototype.hasOwnProperty.call(state.overrides, song.id)) {
+          return Boolean(state.overrides[song.id]);
+        }
+        return song.hasVideo;
+      }
+
+      function isManualOnly(song) {
+        return !song.hasVideo && state.overrides[song.id] === true;
+      }
+
+      function isVideoUploaded(fullPath) {
+        return Boolean(state.uploadedVideos[fullPath]);
+      }
+
+      function isSongAnyVideoUploaded(song) {
+        return song.videos && song.videos.some((v) => isVideoUploaded(v.full_path));
+      }
+
+      function getRecentDays() {
+        return DATA.recentDays || 7;
+      }
+
+      function getSongProdStatus(song) {
+        return song.prodStatus || (song.hasVideo ? "done" : (song.projDir && !song.projArchived ? "wip" : "todo"));
+      }
+
+      function getSongStatus(song) {
+        if (isSongAnyVideoUploaded(song)) return "uploaded";
+        if (isSongDone(song)) return "done";
+        if (getSongProdStatus(song) === "wip") return "wip";
+        return "todo";
+      }
+
+      function getSongStatusMeta(song) {
+        const status = getSongStatus(song);
+        if (status === "uploaded") {
+          return { status, label: "🚀 已上传", cls: "status-uploaded" };
+        }
+        if (status === "done") {
+          return { status, label: "✅ 已出成品", cls: "status-done" };
+        }
+        if (status === "wip") {
+          const pl = song.pipeline || null;
+          const nextLabel = (pl && pl.nextLabel) ? pl.nextLabel : "继续制作";
+          return { status, label: `🛠️ 制作中 · 下一步: ${nextLabel}`, cls: "status-wip" };
+        }
+        return { status, label: "⏳ 未开始", cls: "status-todo" };
+      }
+
+      function parseDateTimeTs(str) {
+        if (!str) return 0;
+        const ms = Date.parse(String(str).replace(" ", "T"));
+        return Number.isFinite(ms) ? ms / 1000 : 0;
+      }
+
+      function getSongRecentTs(song) {
+        const vTs = song.latestVideoTs || 0;
+        const pTs = song.pipeline ? parseDateTimeTs(song.pipeline.lastModified) : 0;
+        return Math.max(vTs, pTs);
+      }
+
+      function isWithinDays(ts, days) {
+        if (!ts) return false;
+        return ts >= Date.now() / 1000 - days * 86400;
+      }
+
+      function renderPipelineDots(pipeline) {
+        if (!pipeline || !Array.isArray(pipeline.steps) || !pipeline.steps.length) return "";
+        const dots = pipeline.steps
+          .map((st) => {
+            const cls = st.done ? "done" : (st.partial ? "partial" : "todo");
+            const stateText = st.done ? "已完成" : (st.partial ? "进行中" : "未开始");
+            return `<span class="pipe-dot ${cls}" title="${escapeHtml(st.label)}：${stateText}"></span>`;
+          })
+          .join("");
+        const summary = `${pipeline.doneCount || 0}/${pipeline.total || pipeline.steps.length}`;
+        const tip = `制作进度 ${summary} · 下一步: ${pipeline.nextLabel || "已完成"}`;
+        return `<span class="pipeline-dots" title="${escapeHtml(tip)}">${dots}<span class="pipe-text">${summary}</span></span>`;
+      }
+
+      function formatTime(sec) {
+        if (!isFinite(sec) || sec < 0) return "0:00";
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return `${m}:${s < 10 ? "0" : ""}${s}`;
+      }
+
+      function playSongAudio(song, specificPath) {
+        const audioPath = specificPath || getPrimaryAudioPath(song);
+        if (!audioPath) {
+          showToast("未找到可播放的音频路径");
+          return;
+        }
+        if (currentPlayingSongId === song.id && currentPlayingAudioPath === audioPath) {
+          if (audioEl.paused) {
+            audioEl.play().catch((err) => showToast("无法播放: " + err.message));
+          } else {
+            audioEl.pause();
+          }
+          render();
+          return;
+        }
+        // Pause modal video if playing
+        if (!videoEl.paused) videoEl.pause();
+
+        currentPlayingSongId = song.id;
+        currentPlayingAudioPath = audioPath;
+        document.getElementById("playerTitle").textContent = song.title;
+        document.getElementById("playerArtist").textContent = song.artist || song.id;
+        document.getElementById("audioBar").classList.add("visible");
+        document.body.classList.add("has-player");
+
+        audioEl.src = toMediaSrc(audioPath, "audio");
+        audioEl.volume = parseFloat(document.getElementById("volBar").value || "0.85");
+        audioEl.play().catch((err) => {
+          showToast("播放失败（若是 .kgg/.kgm 加密格式需先转 mp3，或请通过 启动看板.bat 打开）");
+        });
+        render();
+      }
+
+      function openVideoModal(videos, startIndex) {
+        if (!videos || videos.length === 0) return;
+        if (!audioEl.paused) audioEl.pause();
+
+        currentModalVideos = videos;
+        currentModalIdx = Math.max(0, Math.min(startIndex || 0, videos.length - 1));
+        renderVideoModal();
+        document.getElementById("videoModalBackdrop").classList.add("open");
+      }
+
+      function renderVideoModal() {
+        const vid = currentModalVideos[currentModalIdx];
+        if (!vid) return;
+        document.getElementById("modalVideoTitle").textContent = vid.filename;
+        document.getElementById("modalPathCode").textContent = vid.full_path;
+
+        const uploaded = isVideoUploaded(vid.full_path);
+        document.getElementById("modalUploadCheck").checked = uploaded;
+        document.getElementById("modalUploadText").textContent = uploaded ? "🚀 已上传（已勾选）" : "标记为已上传";
+
+        const metaParts = [];
+        if (vid.batch) metaParts.push(vid.batch);
+        if (vid.sizeMB) metaParts.push(vid.sizeMB + " MB");
+        if (vid.matchedSongTitle) metaParts.push("🎵 " + vid.matchedSongTitle);
+        const metaEl = document.getElementById("modalMetaTag");
+        metaEl.textContent = metaParts.join(" · ") || vid.source || "";
+        metaEl.style.display = metaParts.length || vid.source ? "inline-block" : "none";
+
+        const verContainer = document.getElementById("modalVersions");
+        if (currentModalVideos.length > 1) {
+          verContainer.style.display = "flex";
+          verContainer.innerHTML = currentModalVideos
+            .map(
+              (v, idx) =>
+                `<button class="pill ${idx === currentModalIdx ? "active" : ""}" data-modal-ver="${idx}">版本 ${idx + 1}: ${escapeHtml(v.filename)}</button>`
+            )
+            .join("");
+        } else {
+          verContainer.style.display = "none";
+          verContainer.innerHTML = "";
+        }
+
+        videoEl.src = toMediaSrc(vid.full_path, "video");
+        videoEl.play().catch(() => {});
+      }
+
+      function closeVideoModal() {
+        videoEl.pause();
+        videoEl.removeAttribute("src");
+        videoEl.load();
+        document.getElementById("videoModalBackdrop").classList.remove("open");
+      }
+
+      function renderRecentPanel() {
+        const panelEl = document.getElementById("recentPanel");
+        if (activeTab !== "songs") {
+          panelEl.innerHTML = "";
+          panelEl.style.display = "none";
+          return;
+        }
+        panelEl.style.display = "block";
+
+        const recentDays = getRecentDays();
+        const wipSongs = DATA.songs
+          .filter((s) => getSongStatus(s) === "wip")
+          .sort((a, b) => {
+            const bm = (b.pipeline && b.pipeline.lastModified) || "";
+            const am = (a.pipeline && a.pipeline.lastModified) || "";
+            return bm.localeCompare(am) || a.id.localeCompare(b.id);
+          });
+
+        const recentDoneAll = DATA.songs
+          .filter((s) => isWithinDays(s.latestVideoTs || 0, recentDays))
+          .sort((a, b) => ((b.latestVideoTs || 0) - (a.latestVideoTs || 0)) || a.id.localeCompare(b.id));
+
+        const recentDoneShown = showAllRecentDone ? recentDoneAll : recentDoneAll.slice(0, 20);
+        const isCollapsed = Boolean(state.collapsed["recent-panel"]);
+
+        const wipHtml = wipSongs.length
+          ? wipSongs
+              .map((song) => {
+                const pl = song.pipeline || {};
+                const nextLabel = pl.nextLabel || "继续制作";
+                const modStr = pl.lastModified ? `<span>🕒 ${escapeHtml(pl.lastModified)}</span>` : "";
+                return `
+                  <div class="recent-item">
+                    <div class="recent-item-left">
+                      <div class="recent-item-info">
+                        <div class="recent-item-title">
+                          <span class="clickable" data-action="play-song" data-id="${escapeHtml(song.id)}" title="点击播歌">${escapeHtml(song.title)}</span>
+                          ${song.artist ? `<span style="font-weight:400;color:var(--text-muted);"> — ${escapeHtml(song.artist)}</span>` : ""}
+                        </div>
+                        <div class="recent-item-sub">
+                          ${renderPipelineDots(pl)}
+                          <span class="tag status-wip">下一步: ${escapeHtml(nextLabel)}</span>
+                          ${modStr}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mini-btn-group">
+                      ${song.projDir ? `<button class="copy-mini" data-action="reveal-path" data-path="${escapeHtml(song.projDir)}" title="打开工程目录">🛠️ 工程目录</button>` : ""}
+                      <button class="copy-mini" data-action="play-song" data-id="${escapeHtml(song.id)}">▶ 播歌</button>
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : '<div class="recent-empty">暂无进行中的工程</div>';
+
+        const recentDoneHtml = recentDoneShown.length
+          ? recentDoneShown
+              .map((song) => {
+                const uploaded = isSongAnyVideoUploaded(song);
+                const coverHtml =
+                  song.coverPath && serverOnline
+                    ? `<img class="recent-cover" src="${escapeHtml(toMediaSrc(song.coverPath, "media"))}" alt="" loading="lazy" onerror="this.style.display='none'" />`
+                    : "";
+                const folderTarget = (song.videos && song.videos[0] && song.videos[0].full_path) || song.projDir || "";
+                return `
+                  <div class="recent-item">
+                    <div class="recent-item-left">
+                      ${coverHtml}
+                      <div class="recent-item-info">
+                        <div class="recent-item-title">
+                          <span class="clickable" data-action="watch-song-video" data-id="${escapeHtml(song.id)}" data-idx="0" title="点击观看视频">${escapeHtml(song.title)}</span>
+                          ${song.artist ? `<span style="font-weight:400;color:var(--text-muted);"> — ${escapeHtml(song.artist)}</span>` : ""}
+                        </div>
+                        <div class="recent-item-sub">
+                          ${song.latestVideoAt ? `<span class="tag">📅 ${escapeHtml(song.latestVideoAt)}</span>` : ""}
+                          ${uploaded ? `<span class="tag status-uploaded">🚀 已上传</span>` : ""}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="mini-btn-group">
+                      <button class="copy-mini" data-action="watch-song-video" data-id="${escapeHtml(song.id)}" data-idx="0">🎬 看视频</button>
+                      ${folderTarget ? `<button class="copy-mini" data-action="reveal-path" data-path="${escapeHtml(folderTarget)}">📂 文件夹</button>` : ""}
+                    </div>
+                  </div>
+                `;
+              })
+              .join("")
+          : `<div class="recent-empty">近 ${recentDays} 天暂无新出成品</div>`;
+
+        const toggleMoreBtn =
+          recentDoneAll.length > 20
+            ? `<button class="copy-mini" data-action="toggle-recent-all">${showAllRecentDone ? "收起至 20 条" : `显示全部 (${recentDoneAll.length})`}</button>`
+            : "";
+
+        panelEl.innerHTML = `
+          <section class="category-card ${isCollapsed ? "collapsed" : ""}">
+            <div class="category-header" role="button" tabindex="0" data-action="toggle-cat" data-cat-key="recent-panel">
+              <div class="cat-left">
+                <span class="chevron">▾</span>
+                <span class="cat-title">🆕 最近制作动态</span>
+                <span class="tag status-wip">制作中 ${wipSongs.length}</span>
+                <span class="tag status-done">近${recentDays}天完成 ${recentDoneAll.length}</span>
+              </div>
+              <div class="cat-right">
+                <span style="font-size:12px;color:var(--text-muted);">${isCollapsed ? "点击展开" : "点击折叠"}</span>
+              </div>
+            </div>
+            <div class="category-body">
+              <div class="recent-grid">
+                <div class="recent-col">
+                  <div class="recent-col-head">
+                    <span>🛠️ 制作中 (${wipSongs.length})</span>
+                  </div>
+                  <div class="recent-list">${wipHtml}</div>
+                </div>
+                <div class="recent-col">
+                  <div class="recent-col-head">
+                    <span>✅ 最近完成 (近 ${recentDays} 天 · ${recentDoneAll.length})</span>
+                    ${toggleMoreBtn}
+                  </div>
+                  <div class="recent-list">${recentDoneHtml}</div>
+                </div>
+              </div>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderTabs() {
+        const allVideos = DATA.allVideos || [];
+        document.getElementById("tabSongsCount").textContent = DATA.songs.length;
+        document.getElementById("tabVideosCount").textContent = allVideos.length;
+        document.getElementById("scanTime").textContent = "扫描时间: " + DATA.generatedAt;
+        document.getElementById("tabSongs").classList.toggle("active", activeTab === "songs");
+        document.getElementById("tabVideos").classList.toggle("active", activeTab === "videos");
+        document.getElementById("tabCommands").classList.toggle("active", activeTab === "commands");
+        document.getElementById("tabPrompt").classList.toggle("active", activeTab === "prompt");
+        document.getElementById("tabKugou").classList.toggle("active", activeTab === "kugou");
+      }
+
+      function updateSubtitlePaths() {
+        const setTxt = (id, val) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val || "--";
+        };
+        setTxt("hdrMusicRoot", DATA.musicRoot);
+        setTxt("hdrVideoBuildRoot", DATA.videoBuildRoot);
+        setTxt("hdrWorkspaceRoot", DATA.workspaceRoot);
+        setTxt("hdrProjRoot", DATA.biliProjRoot);
+      }
+
+      // Stats & Toolbar config per tab
+      function renderHeaderAndStats() {
+        updateSubtitlePaths();
+        const allVideos = DATA.allVideos || [];
+        const statsEl = document.getElementById("statsGrid");
+        const fillEl = document.getElementById("overallFill");
+        const recentDays = getRecentDays();
+
+        if (activeTab === "songs") {
+          const total = DATA.songs.length;
+          let done = 0;
+          let matched = 0;
+          let manualAdded = 0;
+          let wipCount = 0;
+          let recentCount = 0;
+          for (const s of DATA.songs) {
+            if (s.hasVideo) matched++;
+            const d = isSongDone(s);
+            if (d) done++;
+            if (d && !s.hasVideo) manualAdded++;
+            if (getSongStatus(s) === "wip") wipCount++;
+            if (isWithinDays(s.latestVideoTs || 0, recentDays)) recentCount++;
+          }
+          const todo = total - done;
+          const notStarted = Math.max(0, todo - wipCount);
+          const pct = total ? ((done / total) * 100).toFixed(1) : "0.0";
+          const doneSubs = [];
+          if (recentCount > 0) doneSubs.push(`近${recentDays}天 +${recentCount}`);
+          if (manualAdded > 0) doneSubs.push(`手动 +${manualAdded}`);
+          const doneSubHtml = doneSubs.length ? `<span class="stat-sub">(${doneSubs.join(" · ")})</span>` : "";
+          const todoSubHtml = wipCount > 0 ? `<span class="stat-sub">(含制作中 ${wipCount} / 未开始 ${notStarted})</span>` : "";
+
+          statsEl.classList.add("cols-5");
+          statsEl.innerHTML = `
+            <div class="stat-card"><div class="stat-label">曲库去重总歌曲</div><div class="stat-value">${total}</div></div>
+            <div class="stat-card done"><div class="stat-label">已做视频（自动+手动）</div><div class="stat-value">${done}${doneSubHtml}</div></div>
+            <div class="stat-card wip"><div class="stat-label">🛠️ 制作中</div><div class="stat-value">${wipCount}</div></div>
+            <div class="stat-card matched"><div class="stat-label">本地成品已匹配</div><div class="stat-value">${matched}</div></div>
+            <div class="stat-card todo"><div class="stat-label">未做视频（待制作）</div><div class="stat-value">${todo}${todoSubHtml}</div></div>
+          `;
+          document.getElementById("progressTitle").textContent = "歌曲制作完成度";
+          fillEl.classList.remove("upload-fill");
+          fillEl.style.width = pct + "%";
+          document.getElementById("overallPct").textContent = pct + "%";
+          document.getElementById("overallPct").style.color = "var(--green)";
+        } else {
+          const totalV = allVideos.length;
+          let uploadedCount = 0;
+          let linkedCount = 0;
+          for (const v of allVideos) {
+            if (isVideoUploaded(v.full_path)) uploadedCount++;
+            if (v.matchedSongId) linkedCount++;
+          }
+          const notUploaded = totalV - uploadedCount;
+          const pct = totalV ? ((uploadedCount / totalV) * 100).toFixed(1) : "0.0";
+          statsEl.classList.remove("cols-5");
+          statsEl.innerHTML = `
+            <div class="stat-card"><div class="stat-label">全部成品视频总数</div><div class="stat-value">${totalV}</div></div>
+            <div class="stat-card uploaded"><div class="stat-label">🚀 已上传视频</div><div class="stat-value">${uploadedCount}</div></div>
+            <div class="stat-card todo"><div class="stat-label">⏳ 待上传视频</div><div class="stat-value">${notUploaded}</div></div>
+            <div class="stat-card matched"><div class="stat-label">🎵 已关联曲库歌曲</div><div class="stat-value">${linkedCount}</div></div>
+          `;
+          document.getElementById("progressTitle").textContent = "视频上传进度";
+          fillEl.classList.add("upload-fill");
+          fillEl.style.width = pct + "%";
+          document.getElementById("overallPct").textContent = pct + "%";
+          document.getElementById("overallPct").style.color = "var(--blue-up)";
+        }
+
+        // Toolbar switcher & filters
+        const groupSw = document.getElementById("groupSwitcher");
+        const sortSw = document.getElementById("sortSwitcher");
+        const filterEl = document.getElementById("filterPills");
+        if (activeTab === "songs") {
+          groupSw.innerHTML = `
+            <button data-group="smart" class="${state.groupMode === "smart" ? "active" : ""}">智能风格分类 (8类)</button>
+            <button data-group="folder" class="${state.groupMode === "folder" ? "active" : ""}">原文件夹分类 (6类)</button>
+          `;
+          sortSw.innerHTML = `
+            <button data-sort="name" class="${state.songSort !== "recent" ? "active" : ""}">按名称排序</button>
+            <button data-sort="recent" class="${state.songSort === "recent" ? "active" : ""}">最近制作优先</button>
+          `;
+          filterEl.innerHTML = `
+            <button class="pill ${songFilter === "all" ? "active" : ""}" data-filter="all">全部显示</button>
+            <button class="pill ${songFilter === "todo" ? "active" : ""}" data-filter="todo">⏳ 未做 (待制作)</button>
+            <button class="pill ${songFilter === "wip" ? "active" : ""}" data-filter="wip">🛠️ 制作中</button>
+            <button class="pill ${songFilter === "done" ? "active" : ""}" data-filter="done">✅ 已做 (已勾选)</button>
+            <button class="pill ${songFilter === "recent" ? "active" : ""}" data-filter="recent">🆕 近${recentDays}天新做</button>
+            <button class="pill ${songFilter === "not_uploaded" ? "active" : ""}" data-filter="not_uploaded">📦 已做未上传</button>
+            <button class="pill ${songFilter === "auto" ? "active" : ""}" data-filter="auto">🎬 有成品视频</button>
+            <button class="pill ${songFilter === "proj" ? "active" : ""}" data-filter="proj">📁 本地工程中</button>
+            <button class="pill ${songFilter === "manual" ? "active" : ""}" data-filter="manual">✍️ 仅手动勾选</button>
+          `;
+        } else {
+          groupSw.innerHTML = `
+            <button data-vgroup="category" class="${state.videoGroupMode === "category" ? "active" : ""}">按视频主题分类</button>
+            <button data-vgroup="batch" class="${state.videoGroupMode === "batch" ? "active" : ""}">按制作日期批次</button>
+          `;
+          sortSw.innerHTML = `
+            <button data-vsort="default" class="${state.videoSort !== "recent" ? "active" : ""}">默认排序</button>
+            <button data-vsort="recent" class="${state.videoSort === "recent" ? "active" : ""}">最新制作优先</button>
+          `;
+          filterEl.innerHTML = `
+            <button class="pill ${videoFilter === "all" ? "active" : ""}" data-vfilter="all">全部视频</button>
+            <button class="pill ${videoFilter === "recent" ? "active" : ""}" data-vfilter="recent">🆕 近${recentDays}天</button>
+            <button class="pill ${videoFilter === "not_uploaded" ? "active" : ""}" data-vfilter="not_uploaded">⏳ 未上传</button>
+            <button class="pill ${videoFilter === "uploaded" ? "active" : ""}" data-vfilter="uploaded">🚀 已上传</button>
+            <button class="pill ${videoFilter === "linked" ? "active" : ""}" data-vfilter="linked">🎵 歌曲MV</button>
+            <button class="pill ${videoFilter === "special" ? "active" : ""}" data-vfilter="special">🎞️ 风景/合集/专题</button>
+          `;
+        }
+      }
+
+      function matchesSongFilter(song) {
+        const done = isSongDone(song);
+        const status = getSongStatus(song);
+        const recentDays = getRecentDays();
+        if (songFilter === "done" && !done) return false;
+        if (songFilter === "todo" && done) return false;
+        if (songFilter === "wip" && status !== "wip") return false;
+        if (songFilter === "recent" && !isWithinDays(song.latestVideoTs || 0, recentDays)) return false;
+        if (songFilter === "not_uploaded" && !(done && !isSongAnyVideoUploaded(song))) return false;
+        if (songFilter === "auto" && !song.hasVideo) return false;
+        if (songFilter === "proj" && !song.projDir) return false;
+        if (songFilter === "manual" && !isManualOnly(song)) return false;
+
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        const note = (state.notes[song.id] || "").toLowerCase();
+        const vidText = song.videos.map((v) => v.rel_path.toLowerCase()).join(" ");
+        const folderText = song.folders.join(" ").toLowerCase();
+        const statusLabel = getSongStatusMeta(song).label.toLowerCase();
+        const nextLabel = (song.pipeline && song.pipeline.nextLabel ? song.pipeline.nextLabel : "").toLowerCase();
+        const dateText = (song.latestVideoAt || "").toLowerCase();
+        return (
+          song.id.toLowerCase().includes(q) ||
+          song.title.toLowerCase().includes(q) ||
+          song.artist.toLowerCase().includes(q) ||
+          song.smartCategory.toLowerCase().includes(q) ||
+          folderText.includes(q) ||
+          vidText.includes(q) ||
+          statusLabel.includes(q) ||
+          nextLabel.includes(q) ||
+          dateText.includes(q) ||
+          note.includes(q)
+        );
+      }
+
+      function matchesVideoFilter(vid) {
+        const uploaded = isVideoUploaded(vid.full_path);
+        const recentDays = getRecentDays();
+        if (videoFilter === "uploaded" && !uploaded) return false;
+        if (videoFilter === "not_uploaded" && uploaded) return false;
+        if (videoFilter === "recent" && !isWithinDays(vid.mtimeTs || 0, recentDays)) return false;
+        if (videoFilter === "linked" && !vid.matchedSongId) return false;
+        if (videoFilter === "special" && vid.matchedSongId) return false;
+
+        if (!searchQuery) return true;
+        const q = searchQuery.toLowerCase();
+        const note = (state.videoNotes[vid.full_path] || "").toLowerCase();
+        return (
+          vid.filename.toLowerCase().includes(q) ||
+          vid.rel_path.toLowerCase().includes(q) ||
+          vid.videoCategory.toLowerCase().includes(q) ||
+          vid.batch.toLowerCase().includes(q) ||
+          (vid.mtime || "").toLowerCase().includes(q) ||
+          (vid.matchedSongTitle || "").toLowerCase().includes(q) ||
+          note.includes(q)
+        );
+      }
+
+      function renderSongsList() {
+        const order = state.groupMode === "folder" ? DATA.folderCategoryOrder : DATA.smartCategoryOrder;
+        const field = state.groupMode === "folder" ? "folderCategory" : "smartCategory";
+        const buckets = {};
+        for (const k of order) buckets[k] = [];
+        for (const s of DATA.songs) {
+          const cat = s[field];
+          if (!buckets[cat]) buckets[cat] = [];
+          buckets[cat].push(s);
+        }
+
+        visibleSongPlayQueue = [];
+        visibleSongsByCat = {};
+        let totalVisible = 0;
+        const htmlParts = [];
+
+        for (const key of Object.keys(buckets)) {
+          const allSongs = buckets[key];
+          let visibleSongs = allSongs.filter(matchesSongFilter);
+          if (visibleSongs.length === 0) continue;
+
+          if (state.songSort === "recent") {
+            visibleSongs = [...visibleSongs].sort(
+              (a, b) => (getSongRecentTs(b) - getSongRecentTs(a)) || a.id.localeCompare(b.id)
+            );
+          }
+
+          totalVisible += visibleSongs.length;
+          visibleSongPlayQueue.push(...visibleSongs);
+          visibleSongsByCat[key] = visibleSongs;
+
+          const catKey = "song::" + state.groupMode + "::" + key;
+          const isCollapsed = searchQuery ? false : Boolean(state.collapsed[catKey]);
+          const catDone = allSongs.filter(isSongDone).length;
+          const catTotal = allSongs.length;
+          const catPct = catTotal ? Math.round((catDone / catTotal) * 100) : 0;
+          const allVisDone = visibleSongs.every(isSongDone);
+
+          const rowsHtml = visibleSongs
+            .map((song) => {
+              const done = isSongDone(song);
+              const note = state.notes[song.id] || "";
+              const pathsOpen = openVideoPaths.has(song.id);
+              const audioOpen = openAudioPaths.has(song.id);
+              const primaryAudioPath = getPrimaryAudioPath(song);
+              const isPlayingThis = currentPlayingSongId === song.id && !audioEl.paused;
+              const isCurrentSong = currentPlayingSongId === song.id;
+              const statusMeta = getSongStatusMeta(song);
+              const statusTagHtml = `<span class="tag ${statusMeta.cls}">${escapeHtml(statusMeta.label)}</span>`;
+              const pipelineHtml = renderPipelineDots(song.pipeline || null);
+              const latestDateHtml = song.latestVideoAt
+                ? `<span class="tag">📅 ${escapeHtml(song.latestVideoAt)}</span>`
+                : "";
+
+              let videoTagHtml = "";
+              if (song.hasVideo) {
+                if (done) {
+                  videoTagHtml = `<button class="tag video-auto" data-action="toggle-paths" data-id="${escapeHtml(song.id)}" title="展开查看成品视频路径">🎬 已匹配 ${song.videos.length} 个成品 ▾</button>`;
+                } else {
+                  videoTagHtml = `<button class="tag video-unchecked" data-action="toggle-paths" data-id="${escapeHtml(song.id)}">⚠️ 已有视频 (${song.videos.length}) ▾</button>`;
+                }
+              } else if (done) {
+                videoTagHtml = `<span class="tag video-manual">✍️ 手动标记已做</span>`;
+              }
+
+              const projTagHtml = song.projDir
+                ? `<button class="tag version-badge" style="cursor:pointer;" data-action="reveal-path" data-path="${escapeHtml(song.projDir)}" title="打开本地 MV 工程目录: ${escapeHtml(song.projDir)}">🛠️ 工程目录${song.projArchived ? " (已归档)" : ""}</button>`
+                : "";
+              const audioTagHtml = primaryAudioPath
+                ? `<button class="tag" style="cursor:pointer;" data-action="toggle-audio-paths" data-id="${escapeHtml(song.id)}" title="查看音频文件所在目录">🎵 文件(${song.audioFiles.length}) ▾</button>`
+                : "";
+              const isEncryptedOnly =
+                song.audioFiles &&
+                song.audioFiles.length > 0 &&
+                !song.audioFiles.some((f) => /\.(mp3|flac|wav|m4a)$/i.test(f));
+              const folderTags = song.folders.map((f) => `<span class="tag">${escapeHtml(f)}</span>`).join("");
+
+              const pathsHtml = song.hasVideo
+                ? `<div class="video-paths ${pathsOpen ? "open" : ""}">
+                    ${song.videos
+                      .map((v, vidx) => {
+                        const up = isVideoUploaded(v.full_path);
+                        return `<div class="video-path-item">
+                          <span>[${escapeHtml(v.source)}] ${escapeHtml(v.rel_path)} ${up ? "🚀(已上传)" : ""}</span>
+                          <div class="mini-btn-group">
+                            <button class="copy-mini" data-action="watch-song-video" data-id="${escapeHtml(song.id)}" data-idx="${vidx}">▶ 观看</button>
+                            <button class="copy-mini" data-action="reveal-path" data-path="${escapeHtml(v.full_path)}">📂 文件夹</button>
+                            <button class="copy-mini" data-action="copy-path" data-path="${escapeHtml(v.full_path)}">复制路径</button>
+                          </div>
+                        </div>`;
+                      })
+                      .join("")}
+                  </div>`
+                : "";
+
+              const audioPathsHtml =
+                song.audioFiles && song.audioFiles.length > 0
+                  ? `<div class="video-paths ${audioOpen ? "open" : ""}">
+                      ${song.audioFiles
+                        .map((rel) => {
+                          const fullP = getFullAudioPath(rel);
+                          return `<div class="video-path-item">
+                            <span>${escapeHtml(fullP)}</span>
+                            <div class="mini-btn-group">
+                              <button class="copy-mini" data-action="play-specific-audio" data-id="${escapeHtml(song.id)}" data-path="${escapeHtml(fullP)}">▶ 播放</button>
+                              <button class="copy-mini" data-action="reveal-path" data-path="${escapeHtml(fullP)}">📂 文件夹</button>
+                              <button class="copy-mini" data-action="copy-path" data-path="${escapeHtml(fullP)}">复制路径</button>
+                            </div>
+                          </div>`;
+                        })
+                        .join("")}
+                    </div>`
+                  : "";
+
+              const noteHtml = note
+                ? `<div class="song-note-display" data-action="edit-note" data-id="${escapeHtml(song.id)}" title="点击修改备注">📝 ${escapeHtml(note)}</div>`
+                : "";
+
+              return `
+                <div class="song-row ${done ? "is-done" : ""} ${isCurrentSong ? "is-playing" : ""}" data-song-id="${escapeHtml(song.id)}">
+                  <div class="check-wrap">
+                    <input type="checkbox" class="song-checkbox" ${done ? "checked" : ""} data-action="toggle-check" data-id="${escapeHtml(song.id)}" title="勾选标记是否已做视频" />
+                  </div>
+                  <div class="song-main">
+                    <div class="song-top">
+                      <span class="song-title clickable" data-action="play-song" data-id="${escapeHtml(song.id)}" title="点击播放歌曲">${escapeHtml(song.title)}</span>
+                      ${song.artist ? `<span class="song-artist">— ${escapeHtml(song.artist)}</span>` : ""}
+                      ${statusTagHtml}
+                      ${pipelineHtml}
+                      ${latestDateHtml}
+                      ${projTagHtml}
+                      ${videoTagHtml}
+                      ${audioTagHtml}
+                      ${folderTags}
+                    </div>
+                    ${noteHtml}
+                    ${pathsHtml}
+                    ${audioPathsHtml}
+                  </div>
+                  <div class="song-actions">
+                    ${primaryAudioPath ? `<button class="action-btn play-btn ${isPlayingThis ? "playing" : ""}" data-action="play-song" data-id="${escapeHtml(song.id)}">${isPlayingThis ? "⏸ 暂停" : "▶ 播歌"}</button>` : ""}
+                    ${isEncryptedOnly && primaryAudioPath ? `<button class="action-btn" data-action="open-kugou-converter" data-path="${escapeHtml(primaryAudioPath)}" title="仅检测到加密音频，点击前往酷狗转 MP3 工具">🎧 转MP3</button>` : ""}
+                    ${primaryAudioPath ? `<button class="action-btn" data-action="reveal-path" data-path="${escapeHtml(primaryAudioPath)}" title="跳到歌曲所在文件夹并选中文件">📂 文件夹</button>` : ""}
+                    ${song.hasVideo ? `<button class="action-btn watch-btn" data-action="watch-song-video" data-id="${escapeHtml(song.id)}" data-idx="0">🎬 看视频</button>` : ""}
+                    ${primaryAudioPath ? `<button class="action-btn" data-action="copy-path" data-path="${escapeHtml(primaryAudioPath)}" title="复制歌曲路径">📋 复制</button>` : ""}
+                    <button class="action-btn" data-action="edit-note" data-id="${escapeHtml(song.id)}">${note ? "改备注" : "+ 备注"}</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          htmlParts.push(`
+            <section class="category-card ${isCollapsed ? "collapsed" : ""}">
+              <div class="category-header" role="button" tabindex="0" data-action="toggle-cat" data-cat-key="${escapeHtml(catKey)}">
+                <div class="cat-left">
+                  <span class="chevron">▾</span>
+                  <span class="cat-title">${escapeHtml(key)}</span>
+                  ${visibleSongs.length !== catTotal ? `<span class="tag">筛选显示 ${visibleSongs.length}</span>` : ""}
+                </div>
+                <div class="cat-right">
+                  <button class="cat-batch-btn ${allVisDone ? "is-all" : ""}" data-action="batch-check-songs" data-cat-name="${escapeHtml(key)}" title="${allVisDone ? "取消勾选当前分类下显示的歌曲" : "一键勾选当前分类下显示的全部歌曲"}">${allVisDone ? "☐ 取消本类" : "☑ 一键勾选"} (${visibleSongs.length})</button>
+                  <div class="cat-mini-bar"><div class="cat-mini-fill" style="width:${catPct}%"></div></div>
+                  <span class="cat-badge ${catDone > 0 ? "has-done" : ""}">${catDone} / ${catTotal}</span>
+                </div>
+              </div>
+              <div class="category-body">${rowsHtml}</div>
+            </section>
+          `);
+        }
+
+        const listEl = document.getElementById("categoryList");
+        listEl.innerHTML = htmlParts.length ? htmlParts.join("") : '<div class="empty-state">没有符合当前搜索或筛选条件的歌曲。</div>';
+        document.getElementById("visibleCountLabel").textContent = `当前显示 ${totalVisible} 首歌曲`;
+      }
+
+      function renderVideosList() {
+        const allVideos = DATA.allVideos || [];
+        const order = state.videoGroupMode === "batch" ? DATA.videoBatchOrder : DATA.videoCategoryOrder;
+        const field = state.videoGroupMode === "batch" ? "batch" : "videoCategory";
+
+        const buckets = {};
+        for (const k of order) buckets[k] = [];
+        for (const v of allVideos) {
+          const cat = v[field] || "其他成品视频";
+          if (!buckets[cat]) buckets[cat] = [];
+          buckets[cat].push(v);
+        }
+
+        visibleVideosByCat = {};
+        let totalVisible = 0;
+        const htmlParts = [];
+
+        for (const key of Object.keys(buckets)) {
+          const allInCat = buckets[key];
+          let visibleVids = allInCat.filter(matchesVideoFilter);
+          if (visibleVids.length === 0) continue;
+
+          if (state.videoGroupMode === "batch" || state.videoSort === "recent") {
+            visibleVids = [...visibleVids].sort(
+              (a, b) => ((b.mtimeTs || 0) - (a.mtimeTs || 0)) || a.rel_path.localeCompare(b.rel_path)
+            );
+          }
+
+          totalVisible += visibleVids.length;
+          visibleVideosByCat[key] = visibleVids;
+          const catKey = "video::" + state.videoGroupMode + "::" + key;
+          const isCollapsed = searchQuery ? false : Boolean(state.collapsed[catKey]);
+          const catUploaded = allInCat.filter((v) => isVideoUploaded(v.full_path)).length;
+          const catTotal = allInCat.length;
+          const catPct = catTotal ? Math.round((catUploaded / catTotal) * 100) : 0;
+          const allVisUploaded = visibleVids.every((v) => isVideoUploaded(v.full_path));
+
+          const rowsHtml = visibleVids
+            .map((v) => {
+              const uploaded = isVideoUploaded(v.full_path);
+              const note = state.videoNotes[v.full_path] || "";
+              const versionTags = (v.tags || []).map((t) => `<span class="tag version-badge">${escapeHtml(t)}</span>`).join("");
+              const isNewVid = isWithinDays(v.mtimeTs || 0, 3);
+              const newTagHtml = isNewVid ? `<span class="tag new-badge">🆕 新</span>` : "";
+              const dateTagHtml = v.mtime ? `<span class="tag">📅 ${escapeHtml(v.mtime)}</span>` : "";
+              const linkedSongTag = v.matchedSongTitle
+                ? `<span class="tag" style="color:var(--green);border-color:rgba(34,197,94,0.35);background:var(--green-soft);">🎵 ${escapeHtml(v.matchedSongTitle)}</span>`
+                : `<span class="tag">🎞️ 独立/合集视频</span>`;
+              const noteHtml = note
+                ? `<div class="song-note-display" data-action="edit-video-note" data-path="${escapeHtml(v.full_path)}" title="点击修改备注">📝 ${escapeHtml(note)}</div>`
+                : "";
+              const thumbApiSrc = `/api/video-thumb?path=${encodeURIComponent(v.full_path)}`;
+              const hasImgCover = Boolean(v.coverPath);
+              const coverSrc = hasImgCover
+                ? toMediaSrc(v.coverPath, "media")
+                : (serverOnline ? thumbApiSrc : "");
+              const coverErrAttr = hasImgCover && serverOnline
+                ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='${escapeHtml(thumbApiSrc)}';const b=this.parentElement.querySelector('.video-cover-badge');if(b){b.textContent='2s帧';b.classList.add('is-frame');}}else{this.style.display='none';}"`
+                : `onerror="this.style.display='none'"`;
+              const coverMediaHtml = coverSrc
+                ? `<img class="video-cover-img" src="${escapeHtml(coverSrc)}" alt="${escapeHtml(v.filename)}" loading="lazy" ${coverErrAttr} />`
+                : `<div class="video-cover-offline">🎬<br>视频封面</div>`;
+              const coverBadgeHtml = coverSrc
+                ? `<span class="video-cover-badge ${hasImgCover ? "" : "is-frame"}">${hasImgCover ? "封面" : "2s帧"}</span>`
+                : "";
+
+              return `
+                <div class="song-row ${uploaded ? "is-uploaded" : ""}">
+                  <div class="check-wrap" title="勾选记录该视频已上传">
+                    <input type="checkbox" class="song-checkbox upload-box" ${uploaded ? "checked" : ""} data-action="toggle-upload" data-path="${escapeHtml(v.full_path)}" id="up-${escapeHtml(v.full_path)}" />
+                    <label class="upload-label-inline ${uploaded ? "uploaded" : ""}" for="up-${escapeHtml(v.full_path)}">${uploaded ? "已上传" : "未上传"}</label>
+                  </div>
+                  <button type="button" class="video-cover-btn" data-action="watch-single-video" data-path="${escapeHtml(v.full_path)}" title="${hasImgCover ? "已检测到封面图，点击播放视频" : "未检测到封面图，已自动截取第 2 秒画面，点击播放"}">
+                    ${coverMediaHtml}
+                    <span class="video-cover-play">▶</span>
+                    ${coverBadgeHtml}
+                  </button>
+                  <div class="song-main">
+                    <div class="song-top">
+                      <span class="song-title clickable" data-action="watch-single-video" data-path="${escapeHtml(v.full_path)}" title="点击立即观看视频">${escapeHtml(v.filename)}</span>
+                      ${newTagHtml}
+                      ${dateTagHtml}
+                      ${versionTags}
+                      <span class="tag">${escapeHtml(v.batch)}</span>
+                      ${v.sizeMB ? `<span class="tag">${v.sizeMB} MB</span>` : ""}
+                      ${linkedSongTag}
+                    </div>
+                    <div style="font-size:12px;color:var(--text-dim);font-family:Consolas,monospace;margin-top:3px;word-break:break-all;">
+                      ${escapeHtml(v.full_path)}
+                    </div>
+                    ${noteHtml}
+                  </div>
+                  <div class="song-actions">
+                    <button class="action-btn watch-btn" data-action="watch-single-video" data-path="${escapeHtml(v.full_path)}">▶ 观看</button>
+                    <button class="action-btn" data-action="reveal-path" data-path="${escapeHtml(v.full_path)}" title="跳到视频所在文件夹">📂 文件夹</button>
+                    <button class="action-btn" data-action="open-system" data-path="${escapeHtml(v.full_path)}" title="用系统播放器打开">🖥 系统</button>
+                    <button class="action-btn" data-action="copy-path" data-path="${escapeHtml(v.full_path)}">📋 复制</button>
+                    <button class="action-btn" data-action="edit-video-note" data-path="${escapeHtml(v.full_path)}">${note ? "改备注" : "+ 备注"}</button>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          htmlParts.push(`
+            <section class="category-card ${isCollapsed ? "collapsed" : ""}">
+              <div class="category-header" role="button" tabindex="0" data-action="toggle-cat" data-cat-key="${escapeHtml(catKey)}">
+                <div class="cat-left">
+                  <span class="chevron">▾</span>
+                  <span class="cat-title">${escapeHtml(key)}</span>
+                  ${visibleVids.length !== catTotal ? `<span class="tag">筛选显示 ${visibleVids.length}</span>` : ""}
+                </div>
+                <div class="cat-right">
+                  <button class="cat-batch-btn upload-batch ${allVisUploaded ? "is-all" : ""}" data-action="batch-upload-videos" data-cat-name="${escapeHtml(key)}" title="${allVisUploaded ? "取消勾选当前分类下显示的视频已上传状态" : "一键勾选当前分类下显示的全部视频为已上传"}">${allVisUploaded ? "☐ 取消已上传" : "☑ 一键已上传"} (${visibleVids.length})</button>
+                  <div class="cat-mini-bar"><div class="cat-mini-fill upload" style="width:${catPct}%"></div></div>
+                  <span class="cat-badge ${catUploaded > 0 ? "has-uploaded" : ""}">已上传 ${catUploaded} / ${catTotal}</span>
+                </div>
+              </div>
+              <div class="category-body">${rowsHtml}</div>
+            </section>
+          `);
+        }
+
+        const listEl = document.getElementById("categoryList");
+        listEl.innerHTML = htmlParts.length ? htmlParts.join("") : '<div class="empty-state">没有符合当前搜索或筛选条件的视频。</div>';
+        document.getElementById("visibleCountLabel").textContent = `当前显示 ${totalVisible} 个视频`;
+      }
+
+      function render() {
+        renderTabs();
+        const trackerView = document.getElementById("trackerView");
+        const toolView = document.getElementById("toolView");
+        const toolInfo = TOOL_PAGES[activeTab];
+        if (toolInfo) {
+          trackerView.style.display = "none";
+          toolView.style.display = "block";
+          document.getElementById("toolTitle").textContent = toolInfo.title;
+          if (currentToolKey !== activeTab || (activeTab === "kugou" && pendingKugouPath)) {
+            let url = encodeURI(toolInfo.src);
+            if (activeTab === "kugou" && pendingKugouPath) {
+              url += "?path=" + encodeURIComponent(pendingKugouPath);
+              pendingKugouPath = "";
+            }
+            document.getElementById("toolFrame").src = url;
+            currentToolKey = activeTab;
+          }
+          return;
+        }
+        toolView.style.display = "none";
+        trackerView.style.display = "block";
+        renderHeaderAndStats();
+        renderRecentPanel();
+        if (activeTab === "songs") renderSongsList();
+        else renderVideosList();
+      }
+
+      function closeMobileSider() {
+        const shell = document.getElementById("appShell");
+        if (shell) shell.classList.remove("mobile-sider-open");
+      }
+
+      // Main Tabs
+      document.getElementById("siderLogo").addEventListener("click", () => {
+        activeTab = "songs";
+        state.activeTab = "songs";
+        saveState();
+        render();
+        closeMobileSider();
+      });
+
+      document.getElementById("tabSongs").addEventListener("click", () => {
+        activeTab = "songs";
+        state.activeTab = "songs";
+        saveState();
+        render();
+        closeMobileSider();
+      });
+
+      document.getElementById("tabVideos").addEventListener("click", () => {
+        activeTab = "videos";
+        state.activeTab = "videos";
+        saveState();
+        render();
+        closeMobileSider();
+      });
+
+      document.getElementById("tabCommands").addEventListener("click", () => {
+        activeTab = "commands";
+        state.activeTab = "commands";
+        saveState();
+        render();
+        closeMobileSider();
+      });
+
+      document.getElementById("tabPrompt").addEventListener("click", () => {
+        activeTab = "prompt";
+        state.activeTab = "prompt";
+        saveState();
+        render();
+        closeMobileSider();
+      });
+
+      document.getElementById("tabKugou").addEventListener("click", () => {
+        activeTab = "kugou";
+        state.activeTab = "kugou";
+        saveState();
+        render();
+        closeMobileSider();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      const pathsBackdrop = document.getElementById("pathsModalBackdrop");
+      function renderLanUrls(lanInfo) {
+        const box = document.getElementById("cfgLanUrlsBox");
+        if (!box) return;
+        const urls = (lanInfo && Array.isArray(lanInfo.urls)) ? lanInfo.urls : [];
+        if (!urls.length) {
+          box.style.display = "none";
+          box.innerHTML = "";
+          return;
+        }
+        box.style.display = "block";
+        const statusText = lanInfo.active ? "已启用，手机浏览器或 App 输入以下地址：" : "已保存（重启软件后生效），预计地址：";
+        box.innerHTML =
+          `<div style="margin-bottom:4px;">${statusText}</div>` +
+          urls.map((u) => {
+            const safe = u.replace(/"/g, "&quot;");
+            return `<div style="display:flex;align-items:center;gap:6px;margin-top:4px;">` +
+              `<code style="flex:1;user-select:all;">${safe}</code>` +
+              `<button class="btn" type="button" data-copy-lan="${safe}" style="padding:2px 8px;font-size:11.5px;">复制</button>` +
+              `</div>`;
+          }).join("");
+        box.querySelectorAll("[data-copy-lan]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const val = btn.getAttribute("data-copy-lan");
+            if (navigator.clipboard) {
+              navigator.clipboard.writeText(val).then(() => showToast("已复制手机访问地址")).catch(() => showToast(val));
+            } else {
+              showToast("请手动复制地址");
+            }
+          });
+        });
+      }
+      async function openPathsModal() {
+        let roots = {
+          musicRoot: DATA.musicRoot || "",
+          videoBuildRoot: DATA.videoBuildRoot || "",
+          workspaceRoot: DATA.workspaceRoot || "",
+          biliProjRoot: DATA.biliProjRoot || "",
+        };
+        let lanInfo = null;
+        let dataDir = "";
+        if (serverOnline) {
+          try {
+            const r = await fetch("/api/config", { cache: "no-store" });
+            if (r.ok) {
+              const j = await r.json();
+              if (j.ok && j.roots) roots = j.roots;
+              if (j.ok && j.lan) lanInfo = j.lan;
+              if (j.ok && j.dataDir) dataDir = j.dataDir;
+            }
+          } catch {}
+        }
+        document.getElementById("cfgMusicInput").value = roots.musicRoot || "";
+        document.getElementById("cfgVideoBuildInput").value = roots.videoBuildRoot || "";
+        document.getElementById("cfgWorkspaceInput").value = roots.workspaceRoot || "";
+        document.getElementById("cfgProjInput").value = roots.biliProjRoot || "";
+        document.getElementById("cfgLanEnabled").checked = !!(lanInfo && lanInfo.enabled);
+        renderLanUrls(lanInfo);
+        const hint = document.getElementById("cfgDataDirHint");
+        if (hint) hint.textContent = dataDir ? `当前数据目录：${dataDir}` : "";
+        pathsBackdrop.classList.add("open");
+        closeMobileSider();
+      }
+      function closePathsModal() {
+        pathsBackdrop.classList.remove("open");
+      }
+      document.getElementById("siderPathsBtn").addEventListener("click", openPathsModal);
+      document.getElementById("closePathsModalBtn").addEventListener("click", closePathsModal);
+      pathsBackdrop.addEventListener("click", (e) => { if (e.target === pathsBackdrop) closePathsModal(); });
+
+      async function savePathsConfig(payload) {
+        if (!serverOnline) {
+          showToast("请先启动追踪看板软件（或 启动看板.bat），再修改路径配置", true);
+          return;
+        }
+        const btn = document.getElementById("savePathsCfgBtn");
+        btn.disabled = true;
+        try {
+          const resp = await fetch("/api/config", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload),
+          });
+          const res = await resp.json();
+          if (!resp.ok || !res.ok) throw new Error(res.error || "保存失败");
+          await reloadTrackerData({ silent: false, expectedVersion: res.dataVersion || "" });
+          if (res.lan) renderLanUrls(res.lan);
+          if (res.restartRequired) {
+            showToast("配置已保存！局域网手机访问开关将在重启软件后生效");
+          } else {
+            closePathsModal();
+            showToast("路径配置已保存并完成重新扫描！");
+          }
+        } catch (err) {
+          showToast("保存失败：" + err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+      document.getElementById("savePathsCfgBtn").addEventListener("click", () => {
+        savePathsConfig({
+          musicRoot: document.getElementById("cfgMusicInput").value.trim(),
+          videoBuildRoot: document.getElementById("cfgVideoBuildInput").value.trim(),
+          workspaceRoot: document.getElementById("cfgWorkspaceInput").value.trim(),
+          biliProjRoot: document.getElementById("cfgProjInput").value.trim(),
+          lanEnabled: document.getElementById("cfgLanEnabled").checked,
+        });
+      });
+      document.getElementById("resetPathsCfgBtn").addEventListener("click", () => {
+        savePathsConfig({ musicRoot: "", videoBuildRoot: "", workspaceRoot: "", biliProjRoot: "" });
+      });
+      document.getElementById("importLegacyBtn").addEventListener("click", async () => {
+        if (!serverOnline) {
+          showToast("请先启动本地服务后再导入旧数据", true);
+          return;
+        }
+        const dir = document.getElementById("cfgLegacyDirInput").value.trim();
+        if (!dir) {
+          showToast("请先输入旧版目录路径", true);
+          return;
+        }
+        const btn = document.getElementById("importLegacyBtn");
+        btn.disabled = true;
+        try {
+          const resp = await fetch("/api/import-legacy", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ dir }),
+          });
+          const res = await resp.json();
+          if (!resp.ok || !res.ok) throw new Error(res.error || "导入失败");
+          await reloadTrackerData({ silent: false, expectedVersion: res.dataVersion || "" });
+          const count = (res.copied || []).length;
+          showToast(count ? `已导入 ${count} 个文件并重新扫描` : "目录中未找到可导入的数据文件");
+        } catch (err) {
+          showToast("导入失败：" + err.message, true);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById("toolOpenNewBtn").addEventListener("click", () => {
+        const info = TOOL_PAGES[activeTab];
+        if (info) window.open(encodeURI(info.src), "_blank");
+      });
+
+      document.getElementById("toolReloadBtn").addEventListener("click", () => {
+        const info = TOOL_PAGES[activeTab];
+        if (info) {
+          const frame = document.getElementById("toolFrame");
+          frame.src = encodeURI(info.src);
+          currentToolKey = activeTab;
+        }
+      });
+
+      // Group switcher, Sort switcher & Filters delegation
+      document.getElementById("groupSwitcher").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.dataset.group) {
+          state.groupMode = btn.dataset.group;
+          saveState();
+          render();
+        } else if (btn.dataset.vgroup) {
+          state.videoGroupMode = btn.dataset.vgroup;
+          saveState();
+          render();
+        }
+      });
+
+      document.getElementById("sortSwitcher").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.dataset.sort) {
+          state.songSort = btn.dataset.sort;
+          saveState();
+          render();
+        } else if (btn.dataset.vsort) {
+          state.videoSort = btn.dataset.vsort;
+          saveState();
+          render();
+        }
+      });
+
+      document.getElementById("filterPills").addEventListener("click", (e) => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+        if (btn.dataset.filter) {
+          songFilter = btn.dataset.filter;
+          render();
+        } else if (btn.dataset.vfilter) {
+          videoFilter = btn.dataset.vfilter;
+          render();
+        }
+      });
+
+      // Category list & Recent panel shared click delegation
+      function handleActionClick(e) {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === "toggle-cat") {
+          const catKey = target.dataset.catKey;
+          state.collapsed[catKey] = !state.collapsed[catKey];
+          saveState();
+          render();
+        } else if (action === "toggle-recent-all") {
+          showAllRecentDone = !showAllRecentDone;
+          renderRecentPanel();
+        } else if (action === "batch-check-songs") {
+          const catName = target.dataset.catName;
+          const items = visibleSongsByCat[catName] || [];
+          if (!items.length) return;
+          const snapshot = Object.assign({}, state.overrides);
+          const allDone = items.every(isSongDone);
+          const targetChecked = !allDone;
+          for (const song of items) {
+            if (targetChecked === song.hasVideo) {
+              delete state.overrides[song.id];
+            } else {
+              state.overrides[song.id] = targetChecked;
+            }
+          }
+          saveState();
+          render();
+          showToast(
+            `${targetChecked ? "已一键勾选" : "已取消勾选"}「${catName}」${items.length} 首歌曲`,
+            () => {
+              state.overrides = snapshot;
+              saveState();
+              render();
+              showToast("已撤销批量勾选");
+            }
+          );
+        } else if (action === "batch-upload-videos") {
+          const catName = target.dataset.catName;
+          const items = visibleVideosByCat[catName] || [];
+          if (!items.length) return;
+          const snapshot = Object.assign({}, state.uploadedVideos);
+          const allUp = items.every((v) => isVideoUploaded(v.full_path));
+          const targetUp = !allUp;
+          for (const v of items) {
+            if (targetUp) state.uploadedVideos[v.full_path] = true;
+            else delete state.uploadedVideos[v.full_path];
+          }
+          saveState();
+          render();
+          showToast(
+            `${targetUp ? "已一键标记已上传" : "已取消已上传"}「${catName}」${items.length} 个视频`,
+            () => {
+              state.uploadedVideos = snapshot;
+              saveState();
+              render();
+              showToast("已撤销批量标记");
+            }
+          );
+        } else if (action === "toggle-paths") {
+          const id = target.dataset.id;
+          if (openVideoPaths.has(id)) openVideoPaths.delete(id);
+          else openVideoPaths.add(id);
+          render();
+        } else if (action === "toggle-audio-paths") {
+          const id = target.dataset.id;
+          if (openAudioPaths.has(id)) openAudioPaths.delete(id);
+          else openAudioPaths.add(id);
+          render();
+        } else if (action === "play-song") {
+          const song = DATA.songs.find((s) => s.id === target.dataset.id);
+          if (song) playSongAudio(song);
+        } else if (action === "play-specific-audio") {
+          const song = DATA.songs.find((s) => s.id === target.dataset.id);
+          if (song) playSongAudio(song, target.dataset.path);
+        } else if (action === "watch-song-video") {
+          const song = DATA.songs.find((s) => s.id === target.dataset.id);
+          if (!song || !song.videos || !song.videos.length) return;
+          const enriched = song.videos.map((v) => {
+            const full = (DATA.allVideos || []).find((av) => av.full_path === v.full_path);
+            return full || Object.assign({}, v, { matchedSongTitle: song.title + (song.artist ? " — " + song.artist : "") });
+          });
+          openVideoModal(enriched, parseInt(target.dataset.idx || "0", 10));
+        } else if (action === "watch-single-video") {
+          const vid = (DATA.allVideos || []).find((v) => v.full_path === target.dataset.path);
+          if (vid) openVideoModal([vid], 0);
+        } else if (action === "reveal-path") {
+          revealInFolder(target.dataset.path);
+        } else if (action === "open-system") {
+          openWithSystemPlayer(target.dataset.path);
+        } else if (action === "copy-path") {
+          copyTextToClipboard(target.dataset.path);
+        } else if (action === "open-kugou-converter") {
+          const fullPath = target.dataset.path || "";
+          pendingKugouPath = fullPath;
+          activeTab = "kugou";
+          state.activeTab = "kugou";
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          if (fullPath) showToast("已切换到酷狗转 MP3 并填入路径，点击「用这个路径转换」即可开始");
+        } else if (action === "edit-note") {
+          const id = target.dataset.id;
+          const prev = state.notes[id] || "";
+          const next = prompt(`为歌曲「${id}」添加/修改备注（留空则删除）：`, prev);
+          if (next === null) return;
+          const trimmed = next.trim();
+          if (trimmed) state.notes[id] = trimmed;
+          else delete state.notes[id];
+          saveState();
+          render();
+        } else if (action === "edit-video-note") {
+          const path = target.dataset.path;
+          const name = path.split(/[\\/]/).pop();
+          const prev = state.videoNotes[path] || "";
+          const next = prompt(`为视频「${name}」添加/修改备注（如 BV 号、发布时间，留空删除）：`, prev);
+          if (next === null) return;
+          const trimmed = next.trim();
+          if (trimmed) state.videoNotes[path] = trimmed;
+          else delete state.videoNotes[path];
+          saveState();
+          render();
+        }
+      }
+
+      document.getElementById("categoryList").addEventListener("click", handleActionClick);
+      document.getElementById("recentPanel").addEventListener("click", handleActionClick);
+
+      document.getElementById("categoryList").addEventListener("change", (e) => {
+        const target = e.target;
+        if (target.dataset.action === "toggle-check") {
+          const id = target.dataset.id;
+          const song = DATA.songs.find((s) => s.id === id);
+          if (!song) return;
+          if (target.checked === song.hasVideo) delete state.overrides[id];
+          else state.overrides[id] = target.checked;
+          saveState();
+          render();
+        } else if (target.dataset.action === "toggle-upload") {
+          const path = target.dataset.path;
+          if (target.checked) state.uploadedVideos[path] = true;
+          else delete state.uploadedVideos[path];
+          saveState();
+          render();
+        }
+      });
+
+      // Audio Player Controls
+      const playPauseBtn = document.getElementById("playPauseBtn");
+      const seekBar = document.getElementById("seekBar");
+      const curTimeEl = document.getElementById("curTime");
+      const durTimeEl = document.getElementById("durTime");
+
+      playPauseBtn.addEventListener("click", () => {
+        if (!audioEl.src) return;
+        if (audioEl.paused) audioEl.play().catch(() => {});
+        else audioEl.pause();
+      });
+
+      audioEl.addEventListener("play", () => {
+        playPauseBtn.textContent = "⏸";
+        render();
+      });
+      audioEl.addEventListener("pause", () => {
+        playPauseBtn.textContent = "▶";
+        render();
+      });
+      audioEl.addEventListener("loadedmetadata", () => {
+        durTimeEl.textContent = formatTime(audioEl.duration);
+        seekBar.max = audioEl.duration || 100;
+      });
+      audioEl.addEventListener("timeupdate", () => {
+        if (!seekBar._dragging) {
+          seekBar.value = audioEl.currentTime || 0;
+          curTimeEl.textContent = formatTime(audioEl.currentTime);
+        }
+      });
+      audioEl.addEventListener("ended", () => {
+        document.getElementById("nextSongBtn").click();
+      });
+
+      seekBar.addEventListener("input", () => {
+        seekBar._dragging = true;
+        curTimeEl.textContent = formatTime(parseFloat(seekBar.value));
+      });
+      seekBar.addEventListener("change", () => {
+        audioEl.currentTime = parseFloat(seekBar.value);
+        seekBar._dragging = false;
+      });
+
+      document.getElementById("volBar").addEventListener("input", (e) => {
+        audioEl.volume = parseFloat(e.target.value);
+      });
+
+      document.getElementById("prevSongBtn").addEventListener("click", () => {
+        if (!visibleSongPlayQueue.length || !currentPlayingSongId) return;
+        const idx = visibleSongPlayQueue.findIndex((s) => s.id === currentPlayingSongId);
+        const prevIdx = idx > 0 ? idx - 1 : visibleSongPlayQueue.length - 1;
+        playSongAudio(visibleSongPlayQueue[prevIdx]);
+      });
+
+      document.getElementById("nextSongBtn").addEventListener("click", () => {
+        if (!visibleSongPlayQueue.length || !currentPlayingSongId) return;
+        const idx = visibleSongPlayQueue.findIndex((s) => s.id === currentPlayingSongId);
+        const nextIdx = idx >= 0 && idx < visibleSongPlayQueue.length - 1 ? idx + 1 : 0;
+        playSongAudio(visibleSongPlayQueue[nextIdx]);
+      });
+
+      document.getElementById("playerRevealBtn").addEventListener("click", () => {
+        if (currentPlayingAudioPath) revealInFolder(currentPlayingAudioPath);
+      });
+
+      document.getElementById("playerSystemBtn").addEventListener("click", () => {
+        if (currentPlayingAudioPath) openWithSystemPlayer(currentPlayingAudioPath);
+      });
+
+      document.getElementById("closePlayerBtn").addEventListener("click", () => {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        currentPlayingSongId = null;
+        currentPlayingAudioPath = null;
+        document.getElementById("audioBar").classList.remove("visible");
+        document.body.classList.remove("has-player");
+        render();
+      });
+
+      // Video Modal Events
+      document.getElementById("closeVideoModalBtn").addEventListener("click", closeVideoModal);
+      document.getElementById("videoModalBackdrop").addEventListener("click", (e) => {
+        if (e.target.id === "videoModalBackdrop") closeVideoModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && document.getElementById("videoModalBackdrop").classList.contains("open")) {
+          closeVideoModal();
+        }
+      });
+
+      document.getElementById("modalVersions").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-modal-ver]");
+        if (!btn) return;
+        currentModalIdx = parseInt(btn.dataset.modalVer, 10);
+        renderVideoModal();
+      });
+
+      document.getElementById("modalUploadCheck").addEventListener("change", (e) => {
+        const vid = currentModalVideos[currentModalIdx];
+        if (!vid) return;
+        if (e.target.checked) state.uploadedVideos[vid.full_path] = true;
+        else delete state.uploadedVideos[vid.full_path];
+        saveState();
+        renderVideoModal();
+        render();
+      });
+
+      document.getElementById("modalRevealBtn").addEventListener("click", () => {
+        const vid = currentModalVideos[currentModalIdx];
+        if (vid) revealInFolder(vid.full_path);
+      });
+
+      document.getElementById("modalSystemBtn").addEventListener("click", () => {
+        const vid = currentModalVideos[currentModalIdx];
+        if (vid) openWithSystemPlayer(vid.full_path);
+      });
+
+      document.getElementById("modalCopyBtn").addEventListener("click", () => {
+        const vid = currentModalVideos[currentModalIdx];
+        if (vid) copyTextToClipboard(vid.full_path);
+      });
+
+      // Search & Global Buttons
+      const searchInput = document.getElementById("searchInput");
+      const clearSearch = document.getElementById("clearSearch");
+
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value.trim();
+        clearSearch.classList.toggle("visible", searchQuery.length > 0);
+        render();
+      });
+
+      clearSearch.addEventListener("click", () => {
+        searchInput.value = "";
+        searchQuery = "";
+        clearSearch.classList.remove("visible");
+        render();
+      });
+
+      document.getElementById("expandAllBtn").addEventListener("click", () => {
+        if (activeTab === "songs") {
+          const order = state.groupMode === "folder" ? DATA.folderCategoryOrder : DATA.smartCategoryOrder;
+          for (const k of order) state.collapsed["song::" + state.groupMode + "::" + k] = false;
+        } else {
+          const order = state.videoGroupMode === "batch" ? DATA.videoBatchOrder : DATA.videoCategoryOrder;
+          for (const k of order) state.collapsed["video::" + state.videoGroupMode + "::" + k] = false;
+        }
+        saveState();
+        render();
+      });
+
+      document.getElementById("collapseAllBtn").addEventListener("click", () => {
+        if (activeTab === "songs") {
+          const order = state.groupMode === "folder" ? DATA.folderCategoryOrder : DATA.smartCategoryOrder;
+          for (const k of order) state.collapsed["song::" + state.groupMode + "::" + k] = true;
+        } else {
+          const order = state.videoGroupMode === "batch" ? DATA.videoBatchOrder : DATA.videoCategoryOrder;
+          for (const k of order) state.collapsed["video::" + state.videoGroupMode + "::" + k] = true;
+        }
+        saveState();
+        render();
+      });
+
+      function toggleSiderCollapse() {
+        state.siderCollapsed = !state.siderCollapsed;
+        applyTheme();
+        saveState();
+      }
+
+      document.getElementById("siderCollapseBtn").addEventListener("click", toggleSiderCollapse);
+      document.getElementById("desktopSiderToggle").addEventListener("click", toggleSiderCollapse);
+      document.getElementById("mobileMenuBtn").addEventListener("click", () => {
+        document.getElementById("appShell").classList.add("mobile-sider-open");
+      });
+      document.getElementById("siderBackdrop").addEventListener("click", closeMobileSider);
+
+      document.getElementById("siderThemeBtn").addEventListener("click", () => toggleHpTheme(true));
+      document.getElementById("siderFontBtn").addEventListener("click", () => toggleHpFont(true));
+      document.getElementById("siderThemePills").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-hp-theme]");
+        if (btn) setHpTheme(btn.dataset.hpTheme, true);
+      });
+      document.getElementById("hpSwitcher").addEventListener("click", (e) => {
+        const tBtn = e.target.closest("[data-hp-theme]");
+        if (tBtn) {
+          setHpTheme(tBtn.dataset.hpTheme, true);
+          return;
+        }
+        if (e.target.closest("[data-hp-font-next]")) {
+          toggleHpFont(true);
+          return;
+        }
+        const fBtn = e.target.closest("[data-hp-fold]");
+        if (fBtn) {
+          state.themeFolded = fBtn.dataset.hpFold === "1";
+          applyTheme();
+          saveState();
+        }
+      });
+
+      async function handleManualRescan() {
+        if (!serverOnline && window.location.protocol !== "file:") {
+          await detectServerAndSync();
+        }
+        if (!serverOnline) {
+          showToast("当前未连接本地服务，请双击文件夹内的「启动看板.bat」打开看板以使用扫描更新！");
+          return;
+        }
+        showToast("正在扫描曲库、工程目录与成品视频...");
+        try {
+          const res = await fetch("/api/rescan", { method: "POST" });
+          const j = await res.json();
+          if (j.ok) {
+            if (j.autoScan) renderAutoScanUI(j.autoScan);
+            await reloadTrackerData({ silent: true, expectedVersion: j.dataVersion || "" });
+            showToast(`✅ 扫描完成 (${j.generatedAt || ""})，看板已热更新`);
+          } else {
+            showToast(j.error === "扫描进行中" ? "扫描正在进行中，请稍候..." : "扫描失败: " + (j.error || ""));
+          }
+        } catch (e) {
+          showToast("重新扫描请求失败");
+        }
+      }
+
+      document.getElementById("rescanBtn").addEventListener("click", handleManualRescan);
+      document.getElementById("siderRescanBtn").addEventListener("click", handleManualRescan);
+
+      async function pushAutoScanConfig(triggerNow) {
+        if (!serverOnline) return;
+        try {
+          const res = await fetch("/api/auto-scan", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              enabled: Boolean(state.autoScanEnabled),
+              intervalSec: Number(state.autoScanInterval) || 30,
+              triggerNow: Boolean(triggerNow),
+            }),
+          });
+          const j = await res.json();
+          if (j && j.autoScan) renderAutoScanUI(j.autoScan);
+          if (j && j.changed && j.dataVersion) {
+            await reloadTrackerData({ silent: false, expectedVersion: j.dataVersion });
+          }
+        } catch (e) {}
+      }
+
+      async function handleToggleAutoScan() {
+        if (!serverOnline && window.location.protocol !== "file:") {
+          await detectServerAndSync();
+        }
+        state.autoScanEnabled = !state.autoScanEnabled;
+        renderAutoScanUI();
+        saveState();
+        if (!serverOnline) {
+          showToast(
+            state.autoScanEnabled
+              ? "已设为开启自动更新（请双击「启动看板.bat」连接本地服务后生效）"
+              : "已设为关闭自动更新"
+          );
+          return;
+        }
+        showToast(state.autoScanEnabled ? `⚡ 已开启自动扫描更新（每 ${formatIntervalShort(state.autoScanInterval)}）` : "⏸ 已暂停后台自动扫描");
+        await pushAutoScanConfig(state.autoScanEnabled);
+      }
+
+      document.getElementById("autoScanToggleBtn").addEventListener("click", handleToggleAutoScan);
+      document.getElementById("siderAutoScanBtn").addEventListener("click", handleToggleAutoScan);
+
+      document.getElementById("autoScanIntervalSelect").addEventListener("change", async (e) => {
+        state.autoScanInterval = parseInt(e.target.value, 10) || 30;
+        renderAutoScanUI();
+        saveState();
+        showToast(
+          serverOnline
+            ? `⏱️ 自动扫描周期已调整为每 ${formatIntervalShort(state.autoScanInterval)}`
+            : `已保存周期每 ${formatIntervalShort(state.autoScanInterval)}（双击「启动看板.bat」后生效）`
+        );
+        await pushAutoScanConfig(false);
+      });
+
+      document.getElementById("exportBtn").addEventListener("click", () => {
+        const exportObj = {
+          exportedAt: new Date().toISOString(),
+          overrides: state.overrides,
+          notes: state.notes,
+          uploadedVideos: state.uploadedVideos,
+          videoNotes: state.videoNotes,
+          songSort: state.songSort,
+          videoSort: state.videoSort,
+          hpTheme: state.hpTheme,
+          hpFont: state.hpFont,
+        };
+        const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "song_video_tracker_backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("已导出全部勾选、上传记录与备注");
+      });
+
+      document.getElementById("importBtn").addEventListener("click", () => {
+        document.getElementById("importFile").click();
+      });
+
+      document.getElementById("importFile").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (parsed.overrides) state.overrides = parsed.overrides;
+            if (parsed.notes) state.notes = parsed.notes;
+            if (parsed.uploadedVideos) state.uploadedVideos = parsed.uploadedVideos;
+            if (parsed.videoNotes) state.videoNotes = parsed.videoNotes;
+            if (parsed.songSort) state.songSort = parsed.songSort;
+            if (parsed.videoSort) state.videoSort = parsed.videoSort;
+            if (parsed.hpTheme) state.hpTheme = parsed.hpTheme;
+            if (parsed.hpFont) state.hpFont = parsed.hpFont;
+            normalizeThemeState(state);
+            applyTheme();
+            saveState();
+            render();
+            showToast("导入成功！");
+          } catch (err) {
+            showToast("导入失败：JSON 格式无效");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        if (!confirm("确定要清除所有手动勾选、已上传标记与备注吗？")) return;
+        state.overrides = {};
+        state.notes = {};
+        state.uploadedVideos = {};
+        state.videoNotes = {};
+        saveState();
+        render();
+        showToast("已重置全部手动记录");
+      });
+
+      applyTheme();
+      renderAutoScanUI();
+      render();
+      detectServerAndSync();
+      if ("serviceWorker" in navigator && window.isSecureContext) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      }
+    })();
+  </script>
+</body>
+</html>

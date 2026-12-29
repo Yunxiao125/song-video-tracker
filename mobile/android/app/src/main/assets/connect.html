@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>连接电脑端看板</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 28px 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: linear-gradient(160deg, #12161a 0%, #1d2638 60%, #2a1e3d 100%);
+      color: #f0f4ff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 24px 20px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: 0.3px;
+    }
+    .sub {
+      margin: 0 0 18px;
+      font-size: 13px;
+      color: #b8c4dc;
+      line-height: 1.6;
+    }
+    .steps {
+      margin: 0 0 18px;
+      padding: 12px 14px 12px 30px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      font-size: 12.5px;
+      color: #d7e1f7;
+      line-height: 1.75;
+    }
+    label {
+      display: block;
+      font-size: 12.5px;
+      color: #cdd8f0;
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(10, 14, 22, 0.75);
+      color: #fff;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus { border-color: #82b1ff; }
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #101622;
+      background: linear-gradient(135deg, #ffd67a, #90caf9);
+      cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.6; }
+    .msg {
+      margin-top: 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 18px;
+      color: #ffd180;
+      word-break: break-all;
+    }
+    .msg.err { color: #ff8a80; }
+    .msg.ok { color: #a5d6a7; }
+    .tip {
+      margin-top: 14px;
+      font-size: 11.5px;
+      color: #93a3c2;
+      line-height: 1.55;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🎵 歌曲视频追踪看板</h1>
+    <p class="sub">手机端通过同一局域网连接电脑上的追踪看板服务，即可浏览曲库、查看进度与在线试听。</p>
+    <ol class="steps">
+      <li>确保手机与电脑连接在<strong>同一个 Wi-Fi / 局域网</strong>。</li>
+      <li>打开电脑端「歌曲视频追踪看板」软件。</li>
+      <li>点击左侧「设置」→ 勾选「允许同一局域网的手机通过令牌访问」→ 保存并重启软件。</li>
+      <li>复制生成的完整地址（带 <code>?token=...</code>），粘贴到下方。</li>
+    </ol>
+    <label for="urlInput">电脑端访问地址</label>
+    <input id="urlInput" type="url" placeholder="http://192.168.1.10:8765/?token=xxxx" />
+    <button id="connectBtn" class="btn">测试并连接</button>
+    <div id="msg" class="msg"></div>
+    <div class="tip">提示：连接后若想重新修改地址，在看板首页按手机返回键即可弹出切换选项。若无法连接，请检查 Windows 防火墙是否放行 8765 端口。</div>
+  </div>
+  <script>
+    const input = document.getElementById("urlInput");
+    const btn = document.getElementById("connectBtn");
+    const msg = document.getElementById("msg");
+
+    function setMsg(text, cls) {
+      msg.textContent = text;
+      msg.className = "msg" + (cls ? " " + cls : "");
+    }
+
+    try {
+      if (window.AndroidBridge && typeof window.AndroidBridge.getUrl === "function") {
+        const saved = window.AndroidBridge.getUrl();
+        if (saved) input.value = saved;
+      }
+    } catch (e) {}
+
+    if (location.search.indexOf("error=1") >= 0) {
+      setMsg("无法连接到上次保存的服务器地址，请确认电脑端已启动且在同一局域网。", "err");
+    }
+
+    btn.addEventListener("click", async () => {
+      const raw = input.value.trim();
+      if (!raw) {
+        setMsg("请输入完整的服务器地址", "err");
+        return;
+      }
+      let parsed;
+      try {
+        parsed = new URL(raw);
+      } catch (e) {
+        setMsg("地址格式无效，请以 http:// 开头", "err");
+        return;
+      }
+      const token = parsed.searchParams.get("token") || "";
+      const pingUrl = parsed.origin + "/api/ping" + (token ? "?token=" + encodeURIComponent(token) : "");
+      btn.disabled = true;
+      setMsg("正在测试连接 " + parsed.origin + " ...");
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 6000);
+        const resp = await fetch(pingUrl, { cache: "no-store", signal: controller.signal });
+        clearTimeout(timer);
+        if (resp.status === 403) {
+          setMsg("连接被拒绝 (403)：请检查地址末尾的 ?token= 是否正确。", "err");
+          return;
+        }
+        if (!resp.ok) {
+          setMsg("服务返回异常状态: HTTP " + resp.status, "err");
+          return;
+        }
+        const data = await resp.json();
+        if (!data || !data.ok) {
+          setMsg("目标地址不是有效的追踪看板服务。", "err");
+          return;
+        }
+        setMsg("连接成功，正在进入看板…", "ok");
+        if (window.AndroidBridge && typeof window.AndroidBridge.saveUrl === "function") {
+          window.AndroidBridge.saveUrl(raw);
+        } else {
+          location.href = raw;
+        }
+      } catch (err) {
+        setMsg("连接失败：" + (err.name === "AbortError" ? "请求超时" : err.message), "err");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+python/
+
+# PyInstaller / build outputs
+build/
+dist/
+desktop/build/
+desktop/dist/
+*.spec.bak
+
+# Personal runtime data & caches (never commit)
+tracker/data.js
+tracker/tracker_state.json
+tracker/prompt_builder_state.json
+tracker/tracker_config.json
+tracker/.thumb_cache/
+tracker/.kugou_stage/
+tracker/kugou_logs/
+tracker/kugou_output/
+
+# Bundled large binary (fetched from imageio-ffmpeg during build)
+tracker/kugou2mp3/assets/ffmpeg*.exe
+
+# Android build outputs
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/local.properties
+mobile/release/
+
+# Logs
+*.log
