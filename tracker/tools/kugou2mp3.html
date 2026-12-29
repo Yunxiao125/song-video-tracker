@@ -270,11 +270,11 @@
   </section>
 
   <!-- 直接给路径 -->
-  <button class="toggle-path" id="pathToggle">
+  <button class="toggle-path open" id="pathToggle">
     <svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg>
-    或者直接输入文件夹或单曲文件路径（不复制，原地输出 MP3，速度最快）
+    直接输入文件夹或单曲文件路径（不复制，默认在原输入文件所在目录输出 MP3）
   </button>
-  <div class="pathbox" id="pathBox">
+  <div class="pathbox show" id="pathBox">
     <div class="pathrow">
       <input type="text" id="pathInput" placeholder="例如 D:\yx\KugouMusicDownloads\中文歌\KugouMusic 或单首 .kgg/.kgm 路径">
       <button class="btn primary" id="pathRun">用这个路径转换</button>

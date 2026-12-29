@@ -7,7 +7,7 @@
 说明:
     - 自动处理文件夹内的 .kgg / .kgm / .kgma / .vpr 加密歌曲
     - .kgg(v5) 需要酷狗客户端本地数据库 KGMusicV3.db(默认自动定位)
-    - 输出 MP3 到 --out(默认 <文件夹>/mp3)
+    - 输出 MP3 到 --out(默认与原输入文件所在文件夹相同)
     - 已存在的 mp3 默认跳过, 加 --force 强制覆盖
 """
 import os, sys, argparse, pathlib, subprocess, tempfile, time, shutil
@@ -43,7 +43,7 @@ def default_kgg_db() -> pathlib.Path:
 def main() -> int:
     ap = argparse.ArgumentParser(description="酷狗音乐批量解密转 MP3")
     ap.add_argument("folder", nargs="?", default=".", help="要处理的文件夹(默认当前目录)")
-    ap.add_argument("--out", default=None, help="输出目录(默认 <文件夹>/mp3)")
+    ap.add_argument("--out", default=None, help="输出目录(默认与原输入文件所在文件夹相同)")
     ap.add_argument("--bitrate", default=320, help="MP3 码率 kbps(默认 320)")
     ap.add_argument("--kgg-db", default=None, help="KGMusicV3.db 路径(默认自动定位)")
     ap.add_argument("--force", action="store_true", help="强制覆盖已存在的 mp3")
@@ -53,7 +53,8 @@ def main() -> int:
     if not folder.is_dir():
         raise SystemExit(f"错误: 文件夹不存在 {folder}")
 
-    out_dir = pathlib.Path(args.out).resolve() if args.out else (folder / "mp3")
+    out_dir = pathlib.Path(args.out).resolve() if args.out else folder
+    same_as_input_dir = (out_dir == folder)
     out_dir.mkdir(parents=True, exist_ok=True)
 
     kgg_db = pathlib.Path(args.kgg_db) if args.kgg_db else default_kgg_db()
@@ -75,7 +76,7 @@ def main() -> int:
     t0 = time.time()
     try:
         for i, f in enumerate(files, 1):
-            out = out_dir / (f.stem + ".mp3")
+            out = (f.parent if same_as_input_dir else out_dir) / (f.stem + ".mp3")
             if out.exists() and out.stat().st_size > 0 and not args.force:
                 skip.append(f.name)
                 print(f"[{i}/{len(files)}] 跳过(已存在) {f.name}", flush=True)

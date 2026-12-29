@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="bombarda" data-font="magic">
+<html lang="zh-CN" data-theme="bombarda" data-font="brush">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -14,7 +14,7 @@
       var validFonts = { magic: 1, brush: 1, xiaowei: 1 };
       var bgMap = { bombarda: "#12161a", patronus: "#050b12", obsidian: "#070b10" };
       var t = "bombarda";
-      var f = "magic";
+      var f = "brush";
       try {
         var stRaw = localStorage.getItem("song_video_tracker_state_v2");
         if (stRaw) {
@@ -75,11 +75,11 @@
       unicode-range: U+2000-206F, U+3000-303F, U+4E00-9FFF, U+FF00-FFEF;
     }
 
-    :root,
     html[data-font="magic"] {
       --hp-font: "HP-En", "HP-Cn", "PingFang SC", "Microsoft YaHei", serif;
     }
 
+    :root,
     html[data-font="brush"] {
       --hp-font: "HP-En", "HP-Brush", "HP-Cn", "PingFang SC", "Microsoft YaHei", cursive, serif;
     }
@@ -2497,15 +2497,15 @@
       const STORAGE_KEY = "song_video_tracker_state_v2";
       const LEGACY_KEY = "song_video_tracker_state_v1";
       const DEFAULT_HP_THEME = "bombarda";
-      const DEFAULT_HP_FONT = "magic";
+      const DEFAULT_HP_FONT = "brush";
       const HP_THEMES = [
         { key: "bombarda", label: "爆破圣银", short: "圣银", icon: "✸", bg: "#12161a" },
         { key: "patronus", label: "守护神冰蓝", short: "冰蓝", icon: "✦", bg: "#050b12" },
         { key: "obsidian", label: "暗夜墨金", short: "墨金", icon: "✧", bg: "#070b10" },
       ];
       const HP_FONTS = [
+        { key: "brush", label: "马善政毛笔", short: "毛笔", icon: "墨" },
         { key: "magic", label: "魔法宋", short: "宋体", icon: "✒" },
-        { key: "brush", label: "狂武毛笔", short: "毛笔", icon: "墨" },
         { key: "xiaowei", label: "站酷小薇", short: "小薇", icon: "薇" },
       ];
       const THEME_MAP = Object.fromEntries(HP_THEMES.map((t) => [t.key, t]));
