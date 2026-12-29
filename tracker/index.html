@@ -4019,6 +4019,18 @@
           const res = await resp.json();
           if (!resp.ok || !res.ok) throw new Error(res.error || "导入失败");
           await reloadTrackerData({ silent: false, expectedVersion: res.dataVersion || "" });
+          if (Array.isArray(res.copied) && res.copied.includes("prompt_builder_state.json")) {
+            try {
+              localStorage.removeItem("mv_prompt_builder_permanent_v1");
+              localStorage.removeItem("mv_prompt_builder_presets_v1");
+            } catch {}
+            if (currentToolKey === "prompt") {
+              currentToolKey = null;
+              render();
+            } else {
+              currentToolKey = null;
+            }
+          }
           const count = (res.copied || []).length;
           showToast(count ? `已导入 ${count} 个文件并重新扫描` : "目录中未找到可导入的数据文件");
         } catch (err) {

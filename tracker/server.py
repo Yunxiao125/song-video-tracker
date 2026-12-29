@@ -741,6 +741,19 @@ class TrackerHandler(SimpleHTTPRequestHandler):
                     if os.path.isfile(sp):
                         if src_abs != dst_abs:
                             shutil.copy2(sp, dp)
+                        if fname == "prompt_builder_state.json":
+                            try:
+                                with open(dp, "r", encoding="utf-8") as pf:
+                                    pdata = json.load(pf)
+                                if isinstance(pdata, dict):
+                                    now_ms = int(time.time() * 1000)
+                                    pdata["updatedAt"] = max(int(pdata.get("updatedAt") or 0), now_ms)
+                                    if isinstance(pdata.get("current"), dict):
+                                        pdata["current"]["updatedAt"] = pdata["updatedAt"]
+                                    with open(dp, "w", encoding="utf-8") as pf:
+                                        json.dump(pdata, pf, ensure_ascii=False, indent=1)
+                            except Exception:
+                                pass
                         copied.append(fname)
                 ok_scan, res_scan, _ = run_scan(force_write=True, quiet=True)
                 load_auto_scan_config()
