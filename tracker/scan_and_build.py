@@ -68,6 +68,26 @@ def get_roots_config() -> dict:
                 if parent_dir and os.path.isdir(parent_dir):
                     fallback = os.path.normpath(parent_dir)
             res[key] = fallback
+
+    raw_extra = raw_cfg.get("extraVideoRoots")
+    if raw_extra is None:
+        env_extra = os.environ.get("TRACKER_EXTRA_VIDEO_ROOTS", "").strip()
+        raw_extra = [x for x in env_extra.split(os.pathsep) if x.strip()] if env_extra else []
+    elif isinstance(raw_extra, str):
+        raw_extra = [x for x in re.split(r"[\r\n;]+", raw_extra) if x.strip()]
+    elif not isinstance(raw_extra, list):
+        raw_extra = []
+
+    extra_roots = []
+    seen_extra = set()
+    for item in raw_extra:
+        resolved = _resolve_root_path(str(item))
+        if resolved:
+            norm_key = os.path.normcase(resolved)
+            if norm_key not in seen_extra:
+                seen_extra.add(norm_key)
+                extra_roots.append(resolved)
+    res["extraVideoRoots"] = extra_roots
     return res
 
 
@@ -120,6 +140,27 @@ def save_roots_config(patch: dict) -> dict:
             else:
                 existing.pop(key, None)
 
+    if "extraVideoRoots" in patch:
+        raw_extra = patch.get("extraVideoRoots")
+        if isinstance(raw_extra, str):
+            items = [x.strip().strip('"') for x in re.split(r"[\r\n;]+", raw_extra) if x.strip().strip('"')]
+        elif isinstance(raw_extra, list):
+            items = [str(x or "").strip().strip('"') for x in raw_extra if str(x or "").strip().strip('"')]
+        else:
+            items = []
+        dedup = []
+        seen = set()
+        for it in items:
+            resolved = _resolve_root_path(it)
+            key = os.path.normcase(resolved) if resolved else ""
+            if key and key not in seen:
+                seen.add(key)
+                dedup.append(it)
+        if dedup:
+            existing["extraVideoRoots"] = dedup
+        else:
+            existing.pop("extraVideoRoots", None)
+
     if "lanEnabled" in patch:
         existing["lanEnabled"] = bool(patch.get("lanEnabled"))
 
@@ -132,9 +173,10 @@ MUSIC_ROOT = _INITIAL_ROOTS["musicRoot"]
 VIDEOBUILD_ROOT = _INITIAL_ROOTS["videoBuildRoot"]
 WORKSPACE_ROOT = _INITIAL_ROOTS["workspaceRoot"]
 BILI_PROJ_ROOT = _INITIAL_ROOTS["biliProjRoot"]
+EXTRA_VIDEO_ROOTS = _INITIAL_ROOTS["extraVideoRoots"]
 SCAN_FOLDERS = ["中文歌", "日语歌", "纯音乐", "英文positive歌", "done_Msmv", "new_kgm"]
 AUDIO_EXTS = {".mp3", ".flac", ".wav", ".m4a", ".kgg", ".kgm"}
-VIDEO_EXTS = {".mp4", ".mov", ".mkv"}
+VIDEO_EXTS = {".mp4", ".mov", ".mkv", ".webm", ".avi", ".m4v"}
 
 # 规范化合并同一首歌的不同命名格式
 CANONICAL_ALIASES = {
@@ -557,6 +599,7 @@ def compute_content_hash(payload: dict) -> str:
         "songs": payload.get("songs", []),
         "allVideos": payload.get("allVideos", []),
         "unmatchedVideos": payload.get("unmatchedVideos", []),
+        "extraVideoRoots": payload.get("extraVideoRoots", []),
     }
     raw = json.dumps(core, ensure_ascii=False, sort_keys=True).encode("utf-8")
     return hashlib.sha1(raw).hexdigest()[:12]
@@ -577,12 +620,13 @@ def read_existing_data(js_path: str = OUTPUT_JS) -> dict:
 
 
 def scan_all(force_write: bool = True, quiet: bool = False):
-    global MUSIC_ROOT, VIDEOBUILD_ROOT, WORKSPACE_ROOT, BILI_PROJ_ROOT
+    global MUSIC_ROOT, VIDEOBUILD_ROOT, WORKSPACE_ROOT, BILI_PROJ_ROOT, EXTRA_VIDEO_ROOTS
     roots_cfg = get_roots_config()
     MUSIC_ROOT = roots_cfg["musicRoot"]
     VIDEOBUILD_ROOT = roots_cfg["videoBuildRoot"]
     WORKSPACE_ROOT = roots_cfg["workspaceRoot"]
     BILI_PROJ_ROOT = roots_cfg["biliProjRoot"]
+    EXTRA_VIDEO_ROOTS = roots_cfg.get("extraVideoRoots") or []
 
     songs = {}
     for fl in SCAN_FOLDERS:
@@ -693,9 +737,33 @@ def scan_all(force_write: bool = True, quiet: bool = False):
                 if os.path.isdir(full_d):
                     archived_proj_dirs[d] = full_d
 
+    # Scan ALL material/video files inside user-added extraVideoRoots
+    seen_video_paths = {os.path.normcase(os.path.abspath(v["full_path"])) for v in raw_videos}
+    for extra_root in EXTRA_VIDEO_ROOTS:
+        if not extra_root or not os.path.isdir(extra_root):
+            continue
+        for root, _, files in os.walk(extra_root):
+            rel_dir = os.path.relpath(root, extra_root)
+            for f in files:
+                if os.path.splitext(f)[1].lower() not in VIDEO_EXTS:
+                    continue
+                full_p = os.path.join(root, f)
+                norm_p = os.path.normcase(os.path.abspath(full_p))
+                if norm_p in seen_video_paths:
+                    continue
+                seen_video_paths.add(norm_p)
+                rel_p = f if rel_dir == "." else os.path.join(rel_dir, f)
+                entry = make_video_entry(f, rel_p, full_p, extra_root)
+                entry["isExtra"] = True
+                entry["extraRoot"] = extra_root
+                raw_videos.append(entry)
+
     # Match videos to songs
     unmatched_videos = []
     for vid in raw_videos:
+        if vid.get("isExtra"):
+            unmatched_videos.append(vid)
+            continue
         fn_low = vid["filename"].lower()
         rel_low = vid["rel_path"].lower()
         matched_stem = None
@@ -816,6 +884,8 @@ def scan_all(force_write: bool = True, quiet: bool = False):
     ws_batch_name = f"{WORKSPACE_ROOT} (最新)"
 
     def get_video_batch(vid):
+        if vid.get("extraRoot"):
+            return f"扩展路径 · {vid['extraRoot']}"
         rel = vid["rel_path"]
         if vid["source"] == BILI_PROJ_ROOT:
             return proj_batch_name
@@ -836,6 +906,8 @@ def scan_all(force_write: bool = True, quiet: bool = False):
         return top
 
     def get_video_category(vid, song_obj):
+        if vid.get("isExtra"):
+            return "自定义路径 · 素材视频"
         rel = vid["rel_path"]
         if "自然晨昏治愈之旅" in rel:
             return "自然晨昏治愈之旅 (4K / 1080P)"
@@ -890,6 +962,8 @@ def scan_all(force_write: bool = True, quiet: bool = False):
             tags.append("PatronusIceBlue")
         if "_v2" in rel or "v02" in rel:
             tags.append("V2")
+        if vid.get("isExtra"):
+            tags.append("自定义路径")
 
         vid_cover_path = find_video_cover_path(vid["full_path"], s_obj, extra_cover_dirs=video_pic_dirs)
         all_videos.append(
@@ -899,6 +973,7 @@ def scan_all(force_write: bool = True, quiet: bool = False):
                 "rel_path": vid["rel_path"],
                 "full_path": vid["full_path"],
                 "source": vid["source"],
+                "isExtra": bool(vid.get("isExtra")),
                 "batch": batch,
                 "videoCategory": vcat,
                 "tags": tags,
@@ -919,6 +994,7 @@ def scan_all(force_write: bool = True, quiet: bool = False):
         "自然晨昏治愈之旅 (4K / 1080P)",
         "待升级 / 有字幕历史版本",
         "AI 专题 / 科普视频",
+        "自定义路径 · 素材视频",
         "其他成品视频",
     ]
 
@@ -927,9 +1003,11 @@ def scan_all(force_write: bool = True, quiet: bool = False):
         {v["batch"] for v in all_videos if re.match(r"^\d{2}-\d{2}$", v["batch"])},
         reverse=True,
     )
+    extra_batches = [f"扩展路径 · {er}" for er in EXTRA_VIDEO_ROOTS]
     video_batch_order = [
         proj_batch_name,
         ws_batch_name,
+        *extra_batches,
         *date_batches,
         "11-20to11-25 · 重做升级版",
         "11-20to11-25 · 纯音乐无字幕版",
@@ -947,6 +1025,7 @@ def scan_all(force_write: bool = True, quiet: bool = False):
         "videoBuildRoot": VIDEOBUILD_ROOT,
         "workspaceRoot": WORKSPACE_ROOT,
         "biliProjRoot": BILI_PROJ_ROOT,
+        "extraVideoRoots": EXTRA_VIDEO_ROOTS,
         "smartCategoryOrder": [
             "华语流行 · 经典抒情",
             "华语乐队 · 独立民谣",

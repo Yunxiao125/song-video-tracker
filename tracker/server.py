@@ -135,6 +135,7 @@ def _empty_data_skeleton() -> dict:
         "videoBuildRoot": roots.get("videoBuildRoot", ""),
         "workspaceRoot": roots.get("workspaceRoot", ""),
         "biliProjRoot": roots.get("biliProjRoot", ""),
+        "extraVideoRoots": roots.get("extraVideoRoots", []),
         "smartCategoryOrder": [
             "华语流行 · 经典抒情",
             "华语乐队 · 独立民谣",
@@ -219,12 +220,52 @@ def get_allowed_roots():
         roots_cfg.get("videoBuildRoot", ""),
         roots_cfg.get("workspaceRoot", ""),
         roots_cfg.get("biliProjRoot", ""),
+        *(roots_cfg.get("extraVideoRoots") or []),
     ]
     out = []
     for p in candidates:
         if p and os.path.abspath(p) not in out:
             out.append(os.path.abspath(p))
     return out
+
+
+def _recycle_or_delete_file(file_path: str) -> tuple[bool, bool, str]:
+    """Delete a file by moving to Windows Recycle Bin when available, else os.remove."""
+    norm = os.path.normpath(os.path.abspath(file_path))
+    if os.name == "nt":
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class SHFILEOPSTRUCTW(ctypes.Structure):
+                _fields_ = [
+                    ("hwnd", wintypes.HWND),
+                    ("wFunc", ctypes.c_uint),
+                    ("pFrom", wintypes.LPCWSTR),
+                    ("pTo", wintypes.LPCWSTR),
+                    ("fFlags", ctypes.c_ushort),
+                    ("fAnyOperationsAborted", wintypes.BOOL),
+                    ("hNameMappings", ctypes.c_void_p),
+                    ("lpszProgressTitle", wintypes.LPCWSTR),
+                ]
+
+            op = SHFILEOPSTRUCTW()
+            op.hwnd = None
+            op.wFunc = 3  # FO_DELETE
+            op.pFrom = norm + "\0\0"
+            op.pTo = None
+            op.fFlags = 0x0040 | 0x0010 | 0x0400 | 0x0004  # ALLOWUNDO | NOCONFIRMATION | NOERRORUI | SILENT
+            rc = ctypes.windll.shell32.SHFileOperationW(ctypes.byref(op))
+            if rc == 0 and not op.fAnyOperationsAborted and not os.path.exists(norm):
+                return True, True, ""
+            return False, False, f"无法移至回收站（文件可能正被占用，错误码 {rc}）"
+        except Exception as e:
+            return False, False, str(e)
+    try:
+        os.remove(norm)
+        return True, False, ""
+    except OSError as e:
+        return False, False, str(e)
 
 
 def is_allowed_path(target_path: str) -> bool:
@@ -329,9 +370,13 @@ def get_auto_scan_status() -> dict:
     }
 
 
-def run_scan(force_write: bool = True, quiet: bool = False):
+def run_scan(force_write: bool = True, quiet: bool = False, wait_timeout: float = 0.0):
     global LAST_SCAN_AT, LAST_CHANGE_AT, LAST_SCAN_ERROR
-    if not RESCAN_LOCK.acquire(blocking=False):
+    if wait_timeout and wait_timeout > 0:
+        acquired = RESCAN_LOCK.acquire(timeout=wait_timeout)
+    else:
+        acquired = RESCAN_LOCK.acquire(blocking=False)
+    if not acquired:
         return False, {"ok": False, "error": "扫描进行中"}, HTTPStatus.CONFLICT
     try:
         if BASE_DIR not in sys.path:
@@ -699,8 +744,29 @@ class TrackerHandler(SimpleHTTPRequestHandler):
             os.startfile(os.path.normpath(target))
             return self._send_json({"ok": True, "path": target})
 
+        if parsed.path == "/api/delete":
+            target = str(body.get("path") or "").strip()
+            if not is_allowed_path(target) or not os.path.isfile(target):
+                return self._send_json({"ok": False, "error": "视频文件不存在或不在允许目录内"}, HTTPStatus.NOT_FOUND)
+            ext = os.path.splitext(target)[1].lower()
+            if ext not in scan_and_build.VIDEO_EXTS:
+                return self._send_json({"ok": False, "error": "仅支持删除视频文件"}, HTTPStatus.BAD_REQUEST)
+            norm = os.path.normpath(os.path.abspath(target))
+            ok_del, recycled, err_msg = _recycle_or_delete_file(norm)
+            if not ok_del:
+                return self._send_json({"ok": False, "error": err_msg or "删除失败"}, HTTPStatus.INTERNAL_SERVER_ERROR)
+            ok_scan, res_scan, _ = run_scan(force_write=True, quiet=True, wait_timeout=15.0)
+            return self._send_json({
+                "ok": True,
+                "path": norm,
+                "recycled": recycled,
+                "scanOk": ok_scan,
+                "dataVersion": res_scan.get("dataVersion", ""),
+                "generatedAt": res_scan.get("generatedAt", ""),
+            })
+
         if parsed.path == "/api/rescan":
-            _, res, status = run_scan(force_write=True, quiet=False)
+            _, res, status = run_scan(force_write=True, quiet=False, wait_timeout=15.0)
             return self._send_json(res, status)
 
         if parsed.path == "/api/config":
@@ -713,7 +779,7 @@ class TrackerHandler(SimpleHTTPRequestHandler):
                 if patch.get("lanEnabled"):
                     ensure_lan_token()
                 new_lan_enabled = scan_and_build.get_lan_config().get("lanEnabled", False)
-                ok_scan, res_scan, status_scan = run_scan(force_write=True, quiet=False)
+                ok_scan, res_scan, status_scan = run_scan(force_write=True, quiet=False, wait_timeout=15.0)
                 out = dict(res_scan)
                 out["roots"] = roots
                 out["baseDir"] = BASE_DIR
@@ -755,7 +821,7 @@ class TrackerHandler(SimpleHTTPRequestHandler):
                             except Exception:
                                 pass
                         copied.append(fname)
-                ok_scan, res_scan, _ = run_scan(force_write=True, quiet=True)
+                ok_scan, res_scan, _ = run_scan(force_write=True, quiet=True, wait_timeout=15.0)
                 load_auto_scan_config()
                 return self._send_json({
                     "ok": True,

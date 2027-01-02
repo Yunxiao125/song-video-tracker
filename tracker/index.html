@@ -1871,6 +1871,29 @@
       filter: brightness(1.1);
     }
 
+    .action-btn.danger-btn {
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--danger);
+      background: rgba(244, 63, 94, 0.08);
+    }
+
+    .action-btn.danger-btn:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(244, 63, 94, 0.18);
+    }
+
+    .extra-root-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .extra-root-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
     .song-note-display {
       margin-top: 5px;
       font-size: 12.5px;
@@ -1929,6 +1952,17 @@
     .copy-mini:hover {
       color: var(--text);
       border-color: var(--accent);
+    }
+
+    .copy-mini.danger-mini {
+      border-color: rgba(244, 63, 94, 0.35);
+      color: var(--danger);
+    }
+
+    .copy-mini.danger-mini:hover {
+      border-color: var(--danger);
+      background: rgba(244, 63, 94, 0.16);
+      color: var(--danger);
     }
 
     .empty-state {
@@ -2296,6 +2330,7 @@
               <span>曲库: <code id="hdrMusicRoot">--</code></span>
               <span>视频: <code id="hdrVideoBuildRoot">--</code> &amp; <code id="hdrWorkspaceRoot">--</code></span>
               <span>工程: <code id="hdrProjRoot">--</code></span>
+              <span id="hdrExtraRootsWrap" style="display:none;">扩展路径: <code id="hdrExtraRoots">--</code></span>
               <span id="scanTime">扫描时间: --</span>
               <span id="autoScanStatus" class="auto-scan-status" style="display:none;"></span>
             </div>
@@ -2427,6 +2462,7 @@
             <button class="btn" id="modalRevealBtn">📂 跳到文件夹</button>
             <button class="btn" id="modalSystemBtn">🖥 系统播放器</button>
             <button class="btn" id="modalCopyBtn">📋 复制路径</button>
+            <button class="btn danger" id="modalDeleteBtn" title="删除当前预览视频（移至回收站）">🗑 删除视频</button>
           </div>
         </div>
         <div class="modal-path-code" id="modalPathCode"></div>
@@ -2436,7 +2472,7 @@
 
   <!-- Paths Config Modal -->
   <div class="modal-backdrop" id="pathsModalBackdrop">
-    <div class="video-modal" role="dialog" aria-modal="true" style="max-width:680px;">
+    <div class="video-modal" role="dialog" aria-modal="true" style="max-width:680px;max-height:90vh;overflow-y:auto;">
       <div class="modal-header">
         <div class="modal-title">⚙ 扫描路径配置（支持绝对路径与相对路径）</div>
         <button class="btn" id="closePathsModalBtn">✕ 关闭</button>
@@ -2461,6 +2497,16 @@
           <span>🛠 工程根目录 (biliProjRoot)</span>
           <input type="text" class="search-input" id="cfgProjInput" style="min-width:0;width:100%;" placeholder="例如 D:\yx\bilibi_video 或 .." />
         </label>
+        <div style="border-top:1px solid var(--border,rgba(255,255,255,0.12));padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:13px;font-weight:600;color:var(--text);">➕ 额外扫描路径（扫描目录内全部素材与视频）</span>
+            <button class="btn" id="addExtraPathBtn" type="button" style="padding:4px 10px;font-size:12px;">+ 添加路径</button>
+          </div>
+          <div style="font-size:11.5px;color:var(--muted);line-height:1.5;">
+            可添加任意多个文件夹路径，将递归扫描其中的全部视频/素材文件（<code>.mp4</code> / <code>.mov</code> / <code>.mkv</code> / <code>.webm</code> / <code>.avi</code> / <code>.m4v</code>）。
+          </div>
+          <div id="cfgExtraPathsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
         <div style="border-top:1px solid var(--border,rgba(255,255,255,0.12));padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:8px;">
           <div style="font-size:13px;font-weight:600;color:var(--text);">📱 手机访问 / 导入旧数据</div>
           <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text);cursor:pointer;">
@@ -3003,6 +3049,56 @@
         }
       }
 
+      async function deleteVideoFile(fullPath) {
+        if (!fullPath) return;
+        if (!serverOnline) {
+          showToast("当前为静态浏览模式，无法删除本地文件。请启动追踪看板软件或双击 启动看板.bat 后再操作", true);
+          return;
+        }
+        const name = fullPath.split(/[\\/]/).pop() || fullPath;
+        if (!confirm(`确定要删除视频「${name}」吗？\n\n路径：${fullPath}\n（Windows 下将移至回收站）`)) {
+          return;
+        }
+        const modalBackdrop = document.getElementById("videoModalBackdrop");
+        const wasModalOpen = modalBackdrop && modalBackdrop.classList.contains("open");
+        if (wasModalOpen) {
+          videoEl.pause();
+          videoEl.removeAttribute("src");
+          videoEl.load();
+          await new Promise((r) => setTimeout(r, 150));
+        }
+        try {
+          const resp = await fetch("/api/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path: fullPath }),
+          });
+          const res = await resp.json();
+          if (!resp.ok || !res.ok) {
+            throw new Error(res.error || "删除失败");
+          }
+          delete state.uploadedVideos[fullPath];
+          delete state.videoNotes[fullPath];
+          saveState();
+          await reloadTrackerData({ silent: true, expectedVersion: res.dataVersion || "" });
+          if (wasModalOpen) {
+            currentModalVideos = currentModalVideos.filter((v) => v.full_path !== fullPath);
+            if (!currentModalVideos.length) {
+              closeVideoModal();
+            } else {
+              currentModalIdx = Math.max(0, Math.min(currentModalIdx, currentModalVideos.length - 1));
+              renderVideoModal();
+            }
+          }
+          showToast((res.recycled ? "已移至回收站: " : "已删除: ") + name);
+        } catch (err) {
+          showToast("删除失败: " + err.message, true);
+          if (wasModalOpen && currentModalVideos[currentModalIdx]) {
+            renderVideoModal();
+          }
+        }
+      }
+
       function isSongDone(song) {
         if (Object.prototype.hasOwnProperty.call(state.overrides, song.id)) {
           return Boolean(state.overrides[song.id]);
@@ -3327,6 +3423,18 @@
         setTxt("hdrVideoBuildRoot", DATA.videoBuildRoot);
         setTxt("hdrWorkspaceRoot", DATA.workspaceRoot);
         setTxt("hdrProjRoot", DATA.biliProjRoot);
+        const extraWrap = document.getElementById("hdrExtraRootsWrap");
+        const extraEl = document.getElementById("hdrExtraRoots");
+        const extras = Array.isArray(DATA.extraVideoRoots) ? DATA.extraVideoRoots : [];
+        if (extraWrap && extraEl) {
+          if (extras.length > 0) {
+            extraWrap.style.display = "inline";
+            extraEl.textContent = `${extras.length} 个`;
+            extraWrap.title = extras.join("\n");
+          } else {
+            extraWrap.style.display = "none";
+          }
+        }
       }
 
       // Stats & Toolbar config per tab
@@ -3386,7 +3494,7 @@
           const pct = totalV ? ((uploadedCount / totalV) * 100).toFixed(1) : "0.0";
           statsEl.classList.remove("cols-5");
           statsEl.innerHTML = `
-            <div class="stat-card"><div class="stat-label">全部成品视频总数</div><div class="stat-value">${totalV}</div></div>
+            <div class="stat-card"><div class="stat-label">全部视频总数（含素材）</div><div class="stat-value">${totalV}</div></div>
             <div class="stat-card uploaded"><div class="stat-label">🚀 已上传视频</div><div class="stat-value">${uploadedCount}</div></div>
             <div class="stat-card todo"><div class="stat-label">⏳ 待上传视频</div><div class="stat-value">${notUploaded}</div></div>
             <div class="stat-card matched"><div class="stat-label">🎵 已关联曲库歌曲</div><div class="stat-value">${linkedCount}</div></div>
@@ -3438,6 +3546,7 @@
             <button class="pill ${videoFilter === "uploaded" ? "active" : ""}" data-vfilter="uploaded">🚀 已上传</button>
             <button class="pill ${videoFilter === "linked" ? "active" : ""}" data-vfilter="linked">🎵 歌曲MV</button>
             <button class="pill ${videoFilter === "special" ? "active" : ""}" data-vfilter="special">🎞️ 风景/合集/专题</button>
+            <button class="pill ${videoFilter === "extra" ? "active" : ""}" data-vfilter="extra">📂 额外路径素材</button>
           `;
         }
       }
@@ -3485,6 +3594,7 @@
         if (videoFilter === "recent" && !isWithinDays(vid.mtimeTs || 0, recentDays)) return false;
         if (videoFilter === "linked" && !vid.matchedSongId) return false;
         if (videoFilter === "special" && vid.matchedSongId) return false;
+        if (videoFilter === "extra" && !vid.isExtra) return false;
 
         if (!searchQuery) return true;
         const q = searchQuery.toLowerCase();
@@ -3588,6 +3698,7 @@
                             <button class="copy-mini" data-action="watch-song-video" data-id="${escapeHtml(song.id)}" data-idx="${vidx}">▶ 观看</button>
                             <button class="copy-mini" data-action="reveal-path" data-path="${escapeHtml(v.full_path)}">📂 文件夹</button>
                             <button class="copy-mini" data-action="copy-path" data-path="${escapeHtml(v.full_path)}">复制路径</button>
+                            <button class="copy-mini danger-mini" data-action="delete-video" data-path="${escapeHtml(v.full_path)}" title="删除此视频（移至回收站）">🗑 删除</button>
                           </div>
                         </div>`;
                       })
@@ -3774,6 +3885,7 @@
                     <button class="action-btn" data-action="open-system" data-path="${escapeHtml(v.full_path)}" title="用系统播放器打开">🖥 系统</button>
                     <button class="action-btn" data-action="copy-path" data-path="${escapeHtml(v.full_path)}">📋 复制</button>
                     <button class="action-btn" data-action="edit-video-note" data-path="${escapeHtml(v.full_path)}">${note ? "改备注" : "+ 备注"}</button>
+                    <button class="action-btn danger-btn" data-action="delete-video" data-path="${escapeHtml(v.full_path)}" title="删除此视频（移至回收站）">🗑 删除</button>
                   </div>
                 </div>
               `;
@@ -3919,12 +4031,44 @@
           });
         });
       }
+      function renderExtraPathsEditor(list) {
+        const container = document.getElementById("cfgExtraPathsList");
+        if (!container) return;
+        container.innerHTML = "";
+        const items = Array.isArray(list) ? list : [];
+        items.forEach((p) => addExtraPathRow(p, false));
+      }
+      function addExtraPathRow(initialVal = "", focusInput = true) {
+        const container = document.getElementById("cfgExtraPathsList");
+        if (!container) return;
+        const row = document.createElement("div");
+        row.className = "extra-root-row";
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "search-input cfg-extra-input";
+        inp.placeholder = "例如 D:\\素材视频 或 G:\\VideoBuild\\11-20to11-25\\已用过的素材视频";
+        inp.value = initialVal || "";
+        const rmBtn = document.createElement("button");
+        rmBtn.type = "button";
+        rmBtn.className = "btn danger";
+        rmBtn.style.padding = "6px 10px";
+        rmBtn.style.fontSize = "12px";
+        rmBtn.textContent = "✕ 移除";
+        rmBtn.addEventListener("click", () => row.remove());
+        row.appendChild(inp);
+        row.appendChild(rmBtn);
+        container.appendChild(row);
+        if (focusInput) inp.focus();
+      }
+      document.getElementById("addExtraPathBtn").addEventListener("click", () => addExtraPathRow("", true));
+
       async function openPathsModal() {
         let roots = {
           musicRoot: DATA.musicRoot || "",
           videoBuildRoot: DATA.videoBuildRoot || "",
           workspaceRoot: DATA.workspaceRoot || "",
           biliProjRoot: DATA.biliProjRoot || "",
+          extraVideoRoots: Array.isArray(DATA.extraVideoRoots) ? DATA.extraVideoRoots : [],
         };
         let lanInfo = null;
         let dataDir = "";
@@ -3943,6 +4087,7 @@
         document.getElementById("cfgVideoBuildInput").value = roots.videoBuildRoot || "";
         document.getElementById("cfgWorkspaceInput").value = roots.workspaceRoot || "";
         document.getElementById("cfgProjInput").value = roots.biliProjRoot || "";
+        renderExtraPathsEditor(roots.extraVideoRoots || []);
         document.getElementById("cfgLanEnabled").checked = !!(lanInfo && lanInfo.enabled);
         renderLanUrls(lanInfo);
         const hint = document.getElementById("cfgDataDirHint");
@@ -3987,16 +4132,21 @@
         }
       }
       document.getElementById("savePathsCfgBtn").addEventListener("click", () => {
+        const extraVideoRoots = Array.from(document.querySelectorAll("#cfgExtraPathsList .cfg-extra-input"))
+          .map((el) => el.value.trim())
+          .filter(Boolean);
         savePathsConfig({
           musicRoot: document.getElementById("cfgMusicInput").value.trim(),
           videoBuildRoot: document.getElementById("cfgVideoBuildInput").value.trim(),
           workspaceRoot: document.getElementById("cfgWorkspaceInput").value.trim(),
           biliProjRoot: document.getElementById("cfgProjInput").value.trim(),
+          extraVideoRoots,
           lanEnabled: document.getElementById("cfgLanEnabled").checked,
         });
       });
       document.getElementById("resetPathsCfgBtn").addEventListener("click", () => {
-        savePathsConfig({ musicRoot: "", videoBuildRoot: "", workspaceRoot: "", biliProjRoot: "" });
+        renderExtraPathsEditor([]);
+        savePathsConfig({ musicRoot: "", videoBuildRoot: "", workspaceRoot: "", biliProjRoot: "", extraVideoRoots: [] });
       });
       document.getElementById("importLegacyBtn").addEventListener("click", async () => {
         if (!serverOnline) {
@@ -4187,6 +4337,8 @@
           revealInFolder(target.dataset.path);
         } else if (action === "open-system") {
           openWithSystemPlayer(target.dataset.path);
+        } else if (action === "delete-video") {
+          deleteVideoFile(target.dataset.path);
         } else if (action === "copy-path") {
           copyTextToClipboard(target.dataset.path);
         } else if (action === "open-kugou-converter") {
@@ -4364,6 +4516,11 @@
       document.getElementById("modalCopyBtn").addEventListener("click", () => {
         const vid = currentModalVideos[currentModalIdx];
         if (vid) copyTextToClipboard(vid.full_path);
+      });
+
+      document.getElementById("modalDeleteBtn").addEventListener("click", () => {
+        const vid = currentModalVideos[currentModalIdx];
+        if (vid) deleteVideoFile(vid.full_path);
       });
 
       // Search & Global Buttons
